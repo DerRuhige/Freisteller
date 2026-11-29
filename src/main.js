@@ -11,6 +11,7 @@ const workspace = $('workspace');
 const originalImg = $('original-img');
 const resultImg = $('result-img');
 const resultFrame = $('result-frame');
+const resultWrap = $('result-wrap');
 const resultPlaceholder = $('result-placeholder');
 
 const progressSection = $('progress-section');
@@ -31,8 +32,19 @@ const qualityValue = $('quality-value');
 const sizeSelect = $('size-select');
 const outputMeta = $('output-meta');
 
+const maskOverlay = $('mask-overlay');
+const maskModeRadios = document.querySelectorAll('input[name="mask-mode"]');
+const brushSize = $('brush-size');
+const brushSizeValue = $('brush-size-value');
+const undoBtn = $('undo-btn');
+const clearMaskBtn = $('clear-mask-btn');
+
 const downloadBtn = $('download-btn');
 const resetBtn = $('reset-btn');
+
+const COLORS = { remove: '#ff3b30', keep: '#2fbf5f' };
+const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
+const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };
 
 let originalUrl = null;
 let rawCutoutBlob = null;
@@ -47,8 +59,15 @@ let fileName = 'bild';
 let processing = false;
 let renderTimer = null;
 
-const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
-const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };
+let removeMask = null;
+let restoreMask = null;
+let removeDirty = false;
+let restoreDirty = false;
+let undoStack = [];
+let painting = false;
+let stroke = null;
+let lastPaint = null;
+let overlayRaf = null;
 
 dropZone.addEventListener('click', () => {
   if (!processing) fileInput.click();
@@ -129,6 +148,49 @@ qualityRange.addEventListener('input', () => {
 
 sizeSelect.addEventListener('change', scheduleRender);
 
+brushSize.addEventListener('input', () => {
+  brushSizeValue.textContent = `${brushSize.value} px`;
+});
+
+maskModeRadios.forEach((radio) => {
+  radio.addEventListener('change', updateOverlayVisibility);
+});
+
+undoBtn.addEventListener('click', undoMask);
+clearMaskBtn.addEventListener('click', clearMasks);
+window.addEventListener('resize', () => drawOverlay());
+
+maskOverlay.addEventListener('pointerdown', (e) => {
+  if (maskMode() === 'off' || !cutoutReady || processing) return;
+  e.preventDefault();
+  maskOverlay.setPointerCapture(e.pointerId);
+  painting = true;
+  pushUndo();
+  stroke = maskMode();
+  lastPaint = null;
+  paintAt(e);
+});
+
+maskOverlay.addEventListener('pointermove', (e) => {
+  if (!painting) return;
+  paintAt(e);
+});
+
+const stopPainting = () => {
+  if (!painting) return;
+  painting = false;
+  stroke = null;
+  lastPaint = null;
+  render();
+};
+
+maskOverlay.addEventListener('pointerup', stopPainting);
+maskOverlay.addEventListener('pointercancel', stopPainting);
+
+function maskMode() {
+  return document.querySelector('input[name="mask-mode"]:checked').value;
+}
+
 function setBgMode(mode) {
   document.querySelector(`input[name="bg-mode"][value="${mode}"]`).checked = true;
 }
@@ -141,6 +203,138 @@ function updateSwatchActive() {
   swatches.forEach((swatch) => {
     swatch.classList.toggle('active', bgMode() === 'color' && swatch.dataset.color === pickedColor);
   });
+}
+
+function updateOverlayVisibility() {
+  const active = cutoutReady && maskMode() !== 'off';
+  maskOverlay.hidden = !active;
+  resultFrame.classList.toggle('paintable', maskMode() !== 'off');
+}
+
+function initMasks(width, height) {
+  removeMask = makeCanvas(width, height);
+  restoreMask = makeCanvas(width, height);
+  removeDirty = false;
+  restoreDirty = false;
+  undoStack = [];
+  undoBtn.disabled = true;
+}
+
+function makeCanvas(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+function maskPoint(e) {
+  const rect = resultImg.getBoundingClientRect();
+  const scaleX = removeMask.width / rect.width;
+  const scaleY = removeMask.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY,
+  };
+}
+
+function paintAt(e) {
+  const point = maskPoint(e);
+  const radius = (Number(brushSize.value) / 2) * (removeMask.width / resultImg.getBoundingClientRect().width);
+  const target = stroke === 'remove' ? removeMask : restoreMask;
+  const ctx = target.getContext('2d');
+  const color = COLORS[stroke];
+
+  const points = lastPaint ? linePoints(lastPaint, point, Math.max(1, radius * 0.35)) : [point];
+  for (const p of points) drawBrush(ctx, p.x, p.y, radius, color);
+  lastPaint = point;
+
+  if (stroke === 'remove') removeDirty = true;
+  else restoreDirty = true;
+
+  scheduleOverlayDraw();
+}
+
+function linePoints(from, to, step) {
+  const points = [];
+  const dist = Math.hypot(to.x - from.x, to.y - from.y);
+  const steps = Math.max(1, Math.ceil(dist / step));
+  for (let i = 1; i <= steps; i++) {
+    points.push({
+      x: from.x + ((to.x - from.x) * i) / steps,
+      y: from.y + ((to.y - from.y) * i) / steps,
+    });
+  }
+  return points;
+}
+
+function drawBrush(ctx, x, y, radius, color) {
+  const gradient = ctx.createRadialGradient(x, y, radius * 0.45, x, y, radius);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function scheduleOverlayDraw() {
+  if (overlayRaf) return;
+  overlayRaf = requestAnimationFrame(() => {
+    overlayRaf = null;
+    drawOverlay();
+  });
+}
+
+function drawOverlay() {
+  if (!removeMask || resultImg.hidden) return;
+  const width = resultImg.clientWidth;
+  const height = resultImg.clientHeight;
+  if (!width || !height) return;
+  maskOverlay.width = width;
+  maskOverlay.height = height;
+  const ctx = maskOverlay.getContext('2d');
+  ctx.clearRect(0, 0, width, height);
+  ctx.globalAlpha = 0.5;
+  if (removeDirty) ctx.drawImage(removeMask, 0, 0, width, height);
+  if (restoreDirty) ctx.drawImage(restoreMask, 0, 0, width, height);
+  ctx.globalAlpha = 1;
+}
+
+function pushUndo() {
+  const snapshot = {
+    remove: removeMask.getContext('2d').getImageData(0, 0, removeMask.width, removeMask.height),
+    restore: restoreMask.getContext('2d').getImageData(0, 0, restoreMask.width, restoreMask.height),
+  };
+  undoStack.push(snapshot);
+  if (undoStack.length > 5) undoStack.shift();
+  undoBtn.disabled = false;
+}
+
+function undoMask() {
+  const snapshot = undoStack.pop();
+  if (!snapshot) return;
+  restoreSnapshot(removeMask, snapshot.remove);
+  restoreSnapshot(restoreMask, snapshot.restore);
+  undoBtn.disabled = undoStack.length === 0;
+  render();
+}
+
+function restoreSnapshot(canvas, data) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.putImageData(data, 0, 0);
+}
+
+function clearMasks() {
+  if (!removeMask) return;
+  pushUndo();
+  for (const canvas of [removeMask, restoreMask]) {
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }
+  removeDirty = false;
+  restoreDirty = false;
+  undoBtn.disabled = undoStack.length === 0;
+  render();
 }
 
 function scheduleRender() {
@@ -163,15 +357,31 @@ async function render() {
     height = Math.max(1, Math.round(height * scale));
   }
 
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  const eff = makeCanvas(width, height);
+  const ectx = eff.getContext('2d');
+  ectx.drawImage(cutoutImage, 0, 0, width, height);
+
+  if (removeDirty) {
+    ectx.globalCompositeOperation = 'destination-out';
+    ectx.drawImage(removeMask, 0, 0, width, height);
+    ectx.globalCompositeOperation = 'source-over';
+  }
+  if (restoreDirty) {
+    const kept = makeCanvas(width, height);
+    const kctx = kept.getContext('2d');
+    kctx.drawImage(originalImg, 0, 0, width, height);
+    kctx.globalCompositeOperation = 'destination-in';
+    kctx.drawImage(restoreMask, 0, 0, width, height);
+    ectx.drawImage(kept, 0, 0);
+  }
+
+  const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d');
   if (fillBackground) {
     ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
     ctx.fillRect(0, 0, width, height);
   }
-  ctx.drawImage(cutoutImage, 0, 0, width, height);
+  ctx.drawImage(eff, 0, 0);
 
   const quality = format === 'png' ? undefined : Number(qualityRange.value);
   exportBlob = await new Promise((resolve) => canvas.toBlob(resolve, MIME[format], quality));
@@ -185,6 +395,11 @@ async function render() {
     ? `${(exportBlob.size / (1024 * 1024)).toFixed(1)} MB`
     : `${Math.round(exportBlob.size / 1024)} KB`;
   outputMeta.textContent = `${width} × ${height} px · ${format.toUpperCase()} · ${sizeKb}`;
+
+  requestAnimationFrame(() => {
+    drawOverlay();
+    updateOverlayVisibility();
+  });
 }
 
 async function processFile(file) {
@@ -233,32 +448,24 @@ async function processFile(file) {
       cutoutImage.src = rawCutoutUrl;
     });
     cutoutReady = true;
+    initMasks(cutoutImage.naturalWidth, cutoutImage.naturalHeight);
 
     resultPlaceholder.hidden = true;
     resultImg.hidden = false;
     adjustFieldset.disabled = false;
     qualityControl.hidden = formatSelect.value === 'png';
     updateSwatchActive();
+    updateOverlayVisibility();
 
     await render();
     progressSection.hidden = true;
     downloadBtn.disabled = false;
   } catch (error) {
     console.error(error);
-    showError(`Freistellen fehlgeschlagen: ${error.message}. Beim ersten Einsatz muss das Modell (~45–90 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.`);
+    showError(`Freistellen fehlgeschlagen: ${error.message}. Beim ersten Einsatz muss das Modell (~44–176 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.`);
   } finally {
     processing = false;
   }
-}
-
-function showError(message) {
-  errorBox.textContent = message;
-  errorBox.hidden = false;
-}
-
-function setProgress(percent, label) {
-  progressBar.style.width = `${percent}%`;
-  progressLabel.textContent = label;
 }
 
 function reset() {
@@ -272,8 +479,23 @@ function reset() {
   renderUrl = null;
   exportBlob = null;
   cutoutReady = false;
+  removeMask = null;
+  restoreMask = null;
+  removeDirty = false;
+  restoreDirty = false;
+  undoStack = [];
   fileInput.value = '';
   workspace.hidden = true;
   errorBox.hidden = true;
   downloadBtn.disabled = true;
+}
+
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.hidden = false;
+}
+
+function setProgress(percent, label) {
+  progressBar.style.width = `${percent}%`;
+  progressLabel.textContent = label;
 }

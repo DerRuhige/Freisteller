@@ -12,6 +12,7 @@ Gerät nie.
 - Drei Modellgrößen wählbar: klein (44 MB), mittel (88 MB), groß (176 MB)
 - Recheneinheit wählbar: WebGPU (beschleunigt) oder CPU (läuft überall)
 - Vorher/Nachher-Vorschau mit Transparenz-Schachbrett
+- Maskierungs-Editor: falsch entfernte Stellen zurückholen oder Reste wegmachen (Pinsel mit Größe, weicher Kante, Rückgängig)
 - Live-Anpassungen am Ergebnis ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, Dateiformat (PNG/WebP/JPEG), Qualität
 - Größen- und Dateigrößenanzeige vor dem Download
 - Kein Upload, keine Cookies, kein Tracking, kein Konto, kostenlos
@@ -35,7 +36,7 @@ Danach http://localhost:3000 im Browser öffnen.
 
 **Variante A – per Git (empfohlen, automatische Updates):**
 1. Dieses Repo auf [netlify.com](https://app.netlify.com) importieren („Add new site → Import an existing project“)
-2. Netlify erkennt `netlify.toml` automatisch (Build: `npm run build`, Verzeichnis: `dist`)
+2. Als Build-Befehl `npm run build` und als Veröffentlichungsordner `dist` angeben
 
 **Variante B – ohne Git (Drag & Drop):**
 1. Lokal `npm run build` ausführen

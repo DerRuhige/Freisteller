@@ -104,7 +104,10 @@
           <figure>
             <figcaption>Ergebnis</figcaption>
             <div class="image-frame checkered" id="result-frame">
-              <img id="result-img" alt="Bild ohne Hintergrund" hidden />
+              <div class="result-wrap" id="result-wrap">
+                <img id="result-img" alt="Bild ohne Hintergrund" hidden />
+                <canvas id="mask-overlay" hidden></canvas>
+              </div>
               <div id="result-placeholder">
                 <div class="spinner" aria-hidden="true"></div>
                 <p id="placeholder-text">Modell wird geladen – dein Bild bleibt dabei auf diesem Gerät.</p>
@@ -120,6 +123,30 @@
         <aside class="adjust-panel">
           <h3>Anpassen</h3>
           <fieldset id="adjust-fieldset" disabled>
+            <div class="field">
+              <span class="field-label">Korrigieren – im Ergebnisbild malen</span>
+              <div class="bg-modes">
+                <label class="radio-chip">
+                  <input type="radio" name="mask-mode" value="off" checked />
+                  <span>Aus</span>
+                </label>
+                <label class="radio-chip">
+                  <input type="radio" name="mask-mode" value="remove" />
+                  <span>Wegmachen</span>
+                </label>
+                <label class="radio-chip">
+                  <input type="radio" name="mask-mode" value="keep" />
+                  <span>Behalten</span>
+                </label>
+              </div>
+              <label for="brush-size">Pinselgröße <output id="brush-size-value">40 px</output></label>
+              <input type="range" id="brush-size" min="5" max="120" step="5" value="40" />
+              <div class="mask-actions">
+                <button type="button" class="mini-btn" id="undo-btn" disabled>Rückgängig</button>
+                <button type="button" class="mini-btn" id="clear-mask-btn">Maske löschen</button>
+              </div>
+            </div>
+
             <div class="field">
               <span class="field-label">Hintergrund</span>
               <div class="bg-modes">

@@ -431,6 +431,24 @@ select:focus {
   max-height: 22rem;
 }
 
+.result-wrap {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+#mask-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.image-frame.paintable #mask-overlay {
+  cursor: crosshair;
+}
+
 #result-placeholder {
   color: var(--muted);
   font-size: 0.9rem;
@@ -615,6 +633,34 @@ select:focus {
 input[type='range'] {
   width: 100%;
   accent-color: var(--ink);
+}
+
+.mask-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mini-btn {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.6rem;
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.mini-btn:hover:not(:disabled) {
+  background: var(--highlight);
+}
+
+.mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .meta-row {

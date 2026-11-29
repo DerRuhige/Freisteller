@@ -684,13 +684,14 @@ fieldset:disabled { opacity: .5; }
   counter-increment: schritt;
   display: grid;
   grid-template-columns: 72px 1fr;
-  gap: 16px;
+  gap: 4px 16px;
   padding: 20px 0;
   border-top: 1px solid var(--linie);
 }
 
 .anweisung li::before {
   content: counter(schritt) ".";
+  grid-row: 1 / span 2;
   font-size: 2rem;
   font-weight: 800;
   color: var(--schnitt);
@@ -699,11 +700,13 @@ fieldset:disabled { opacity: .5; }
 }
 
 .anweisung h3 {
+  grid-column: 2;
   font-size: 1.15rem;
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 
 .anweisung p {
+  grid-column: 2;
   margin: 0;
   max-width: 65ch;
 }

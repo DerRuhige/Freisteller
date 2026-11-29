@@ -1,30 +1,65 @@
 import { removeBackground } from '@imgly/background-removal';
 import './style.css';
 
-const dropZone = document.getElementById('drop-zone');
-const fileInput = document.getElementById('file-input');
-const workspace = document.getElementById('workspace');
-const originalImg = document.getElementById('original-img');
-const resultImg = document.getElementById('result-img');
-const resultPlaceholder = document.getElementById('result-placeholder');
-const progressBar = document.getElementById('progress-bar');
-const progressLabel = document.getElementById('progress-label');
-const progressSection = document.getElementById('progress-section');
-const downloadBtn = document.getElementById('download-btn');
-const resetBtn = document.getElementById('reset-btn');
-const modelSelect = document.getElementById('model-select');
-const transparentToggle = document.getElementById('transparent-toggle');
-const colorPicker = document.getElementById('color-picker');
-const errorBox = document.getElementById('error-box');
+const $ = (id) => document.getElementById(id);
+
+const dropZone = $('drop-zone');
+const fileInput = $('file-input');
+const errorBox = $('error-box');
+const workspace = $('workspace');
+
+const originalImg = $('original-img');
+const resultImg = $('result-img');
+const resultFrame = $('result-frame');
+const resultPlaceholder = $('result-placeholder');
+
+const progressSection = $('progress-section');
+const progressBar = $('progress-bar');
+const progressLabel = $('progress-label');
+
+const modelSelect = $('model-select');
+const deviceSelect = $('device-select');
+const settingsHint = $('settings-hint');
+
+const adjustFieldset = $('adjust-fieldset');
+const bgRadios = document.querySelectorAll('input[name="bg-mode"]');
+const swatches = document.querySelectorAll('.swatch');
+const colorPicker = $('color-picker');
+const formatSelect = $('format-select');
+const qualityControl = $('quality-control');
+const qualityRange = $('quality-range');
+const qualityValue = $('quality-value');
+const sizeSelect = $('size-select');
+const outputMeta = $('output-meta');
+
+const downloadBtn = $('download-btn');
+const resetBtn = $('reset-btn');
 
 let originalUrl = null;
-let resultBlob = null;
-let resultUrl = null;
+let rawCutoutBlob = null;
+let rawCutoutUrl = null;
+const cutoutImage = new Image();
+let cutoutReady = false;
+
+let renderUrl = null;
+let exportBlob = null;
+let pickedColor = colorPicker.value;
 let fileName = 'bild';
 let processing = false;
+let renderTimer = null;
+
+const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
+const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };
 
 dropZone.addEventListener('click', () => {
   if (!processing) fileInput.click();
+});
+
+dropZone.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && !processing) {
+    e.preventDefault();
+    fileInput.click();
+  }
 });
 
 fileInput.addEventListener('change', () => {
@@ -50,103 +85,196 @@ dropZone.addEventListener('drop', (e) => {
 resetBtn.addEventListener('click', reset);
 
 downloadBtn.addEventListener('click', () => {
-  if (!resultBlob) return;
-  const blob = transparentToggle.checked ? resultBlob : compositeOnColor(resultBlob, colorPicker.value);
-  const url = URL.createObjectURL(blob);
+  if (!exportBlob) return;
+  const url = URL.createObjectURL(exportBlob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${fileName}-ohne-hintergrund.png`;
+  link.download = `freisteller-${fileName}.${EXT[formatSelect.value]}`;
   link.click();
   URL.revokeObjectURL(url);
 });
 
-transparentToggle.addEventListener('change', () => {
-  colorPicker.disabled = !transparentToggle.checked;
+modelSelect.addEventListener('change', updateSettingsHint);
+deviceSelect.addEventListener('change', updateSettingsHint);
+updateSettingsHint();
+
+bgRadios.forEach((radio) => {
+  radio.addEventListener('change', () => {
+    updateSwatchActive();
+    scheduleRender();
+  });
 });
 
-function reset() {
-  if (processing) return;
-  if (originalUrl) URL.revokeObjectURL(originalUrl);
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
-  originalUrl = null;
-  resultBlob = null;
-  resultUrl = null;
-  fileInput.value = '';
-  workspace.hidden = true;
-  dropZone.hidden = false;
-  errorBox.hidden = true;
-  downloadBtn.disabled = true;
+swatches.forEach((swatch) => {
+  swatch.addEventListener('click', () => {
+    pickedColor = swatch.dataset.color;
+    setBgMode('color');
+    updateSwatchActive();
+    scheduleRender();
+  });
+});
+
+colorPicker.addEventListener('input', () => {
+  pickedColor = colorPicker.value;
+  setBgMode('color');
+  updateSwatchActive();
+  scheduleRender();
+});
+
+formatSelect.addEventListener('change', () => {
+  qualityControl.hidden = formatSelect.value === 'png';
+  updateSwatchActive();
+  scheduleRender();
+});
+
+qualityRange.addEventListener('input', () => {
+  qualityValue.textContent = `${Math.round(qualityRange.value * 100)} %`;
+  scheduleRender();
+});
+
+sizeSelect.addEventListener('change', scheduleRender);
+
+function updateSettingsHint() {
+  const model = modelSelect.value === 'small' ? 'Klein' : 'Mittel';
+  const device = deviceSelect.value === 'gpu' ? 'GPU' : 'CPU';
+  settingsHint.textContent = `${model} · ${device}`;
 }
 
-function showError(message) {
-  errorBox.textContent = message;
-  errorBox.hidden = false;
+function setBgMode(mode) {
+  document.querySelector(`input[name="bg-mode"][value="${mode}"]`).checked = true;
 }
 
-function compositeOnColor(blob, color) {
+function bgMode() {
+  return document.querySelector('input[name="bg-mode"]:checked').value;
+}
+
+function updateSwatchActive() {
+  swatches.forEach((swatch) => {
+    swatch.classList.toggle('active', bgMode() === 'color' && swatch.dataset.color === pickedColor);
+  });
+}
+
+function scheduleRender() {
+  if (processing || !cutoutReady) return;
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 120);
+}
+
+async function render() {
+  if (!cutoutReady) return;
+  const format = formatSelect.value;
+  const fillBackground = bgMode() === 'color' || format === 'jpeg';
+
+  let width = cutoutImage.naturalWidth;
+  let height = cutoutImage.naturalHeight;
+  const maxDim = sizeSelect.value;
+  if (maxDim !== 'original') {
+    const scale = Math.min(1, Number(maxDim) / Math.max(width, height));
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+  }
+
   const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext('2d');
-  canvas.width = resultImg.naturalWidth;
-  canvas.height = resultImg.naturalHeight;
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(resultImg, 0, 0);
-  const dataUrl = canvas.toDataURL('image/png');
-  const binary = atob(dataUrl.split(',')[1]);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return new Blob([bytes], { type: 'image/png' });
+  if (fillBackground) {
+    ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.drawImage(cutoutImage, 0, 0, width, height);
+
+  const quality = format === 'png' ? undefined : Number(qualityRange.value);
+  exportBlob = await new Promise((resolve) => canvas.toBlob(resolve, MIME[format], quality));
+
+  if (renderUrl) URL.revokeObjectURL(renderUrl);
+  renderUrl = URL.createObjectURL(exportBlob);
+  resultImg.src = renderUrl;
+  resultFrame.classList.toggle('checkered', !fillBackground);
+
+  const sizeKb = exportBlob.size > 1024 * 1024
+    ? `${(exportBlob.size / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.round(exportBlob.size / 1024)} KB`;
+  outputMeta.textContent = `${width} × ${height} px · ${format.toUpperCase()} · ${sizeKb}`;
 }
 
 async function processFile(file) {
   if (!file.type.startsWith('image/')) {
-    showError('Bitte wähle eine Bilddatei (PNG, JPG, WebP …).');
+    showError('Bitte wähle eine Bilddatei (PNG, JPG oder WebP).');
     return;
   }
   processing = true;
   errorBox.hidden = true;
+  cutoutReady = false;
+  exportBlob = null;
   fileName = file.name.replace(/\.[^.]+$/, '');
 
   if (originalUrl) URL.revokeObjectURL(originalUrl);
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
   originalUrl = URL.createObjectURL(file);
   originalImg.src = originalUrl;
-  resultImg.removeAttribute('src');
-  resultImg.hidden = true;
-  resultPlaceholder.hidden = false;
 
-  dropZone.hidden = true;
-  workspace.hidden = false;
+  resultImg.hidden = true;
+  resultImg.removeAttribute('src');
+  resultPlaceholder.hidden = false;
+  adjustFieldset.disabled = true;
   downloadBtn.disabled = true;
   progressSection.hidden = false;
-  setProgress(0, 'Modell wird geladen …');
+  setProgress(0, 'KI-Modell wird geladen …');
+
+  workspace.hidden = false;
+  workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   try {
-    resultBlob = await removeBackground(file, {
+    rawCutoutBlob = await removeBackground(file, {
       model: modelSelect.value,
+      device: deviceSelect.value,
       output: { format: 'image/png' },
       progress: (key, current, total) => {
         const percent = total > 0 ? Math.round((current / total) * 100) : 0;
-        const stage = key.startsWith('fetch') ? 'Modell wird geladen' : 'Bild wird verarbeitet';
+        const stage = key.startsWith('fetch') ? 'Modell wird geladen' : 'Motiv wird freigestellt';
         setProgress(percent, `${stage} … ${percent} %`);
       },
     });
 
-    resultUrl = URL.createObjectURL(resultBlob);
-    resultImg.src = resultUrl;
-    resultImg.hidden = false;
+    if (rawCutoutUrl) URL.revokeObjectURL(rawCutoutUrl);
+    rawCutoutUrl = URL.createObjectURL(rawCutoutBlob);
+    await new Promise((resolve, reject) => {
+      cutoutImage.onload = resolve;
+      cutoutImage.onerror = () => reject(new Error('Ergebnis konnte nicht geladen werden.'));
+      cutoutImage.src = rawCutoutUrl;
+    });
+    cutoutReady = true;
+
     resultPlaceholder.hidden = true;
+    resultImg.hidden = false;
+    adjustFieldset.disabled = false;
+    qualityControl.hidden = formatSelect.value === 'png';
+    updateSwatchActive();
+
+    await render();
     progressSection.hidden = true;
     downloadBtn.disabled = false;
   } catch (error) {
     console.error(error);
-    showError(`Verarbeitung fehlgeschlagen: ${error.message}. Bei stark eingeschränktem Netzwerk kann das Laden des Modells (~40 MB) fehlschlagen.`);
+    showError(`Freistellen fehlgeschlagen: ${error.message}. Beim ersten Einsatz muss das Modell (~45–90 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.`);
   } finally {
     processing = false;
   }
 }
 
-function setProgress(percent, label) {
-  progressBar.style.width = `${percent}%`;
-  progressLabel.textContent = label;
+function reset() {
+  if (processing) return;
+  if (originalUrl) URL.revokeObjectURL(originalUrl);
+  if (rawCutoutUrl) URL.revokeObjectURL(rawCutoutUrl);
+  if (renderUrl) URL.revokeObjectURL(renderUrl);
+  originalUrl = null;
+  rawCutoutBlob = null;
+  rawCutoutUrl = null;
+  renderUrl = null;
+  exportBlob = null;
+  cutoutReady = false;
+  fileInput.value = '';
+  workspace.hidden = true;
+  errorBox.hidden = true;
+  downloadBtn.disabled = true;
 }

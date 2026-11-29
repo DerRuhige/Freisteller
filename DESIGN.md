@@ -46,7 +46,7 @@ Kontrast geprüft: Fließtext auf Bogen ≥ 4.5:1, UI-Elemente ≥ 3:1.
 
 ## Layout
 
-- Containerform: Bogen (Papiersektion) auf der Matte; der Titelblock sitzt oben als Kopf der technischen Zeichnung, unten als Fuß.
+- Containerform: Bogen (Papiersektion) auf der Matte; der Titelblock sitzt nur unten als Fuß der technischen Zeichnung (Blatt, Maßstab, Datum). Oben steht nur eine schmale Kopfzeile mit Marke und Navigation.
 - Spannungen: Der Titelblock läuft über die volle Bogendicke; die Schnittlinie durchbricht den Bogenrahmen (überragt ihn leicht); die Fall-Ebene des Originals verlässt den Rahmen nach unten.
 - Rhythmus: eng innerhalb der Sektionen (8/12/16 px), große Abstände zwischen den Bögen (64–96 px Matte sichtbar).
 

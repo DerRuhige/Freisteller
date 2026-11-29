@@ -51,14 +51,56 @@ a { color: inherit; }
 
 [hidden] { display: none !important; }
 
-/* Titelblock – Kopf und Fuß der technischen Zeichnung */
+/* Kopfzeile */
+
+.kopf {
+  max-width: 1120px;
+  margin: 0 auto 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--bogen);
+  border: 1.5px solid var(--grafit);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+  padding: 10px 16px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: .05em;
+  text-decoration: none;
+}
+
+.kopf nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.kopf nav a {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 2px;
+}
+
+.kopf nav a:hover { background: var(--markierung); }
+
+/* Titelblock – Fuß der technischen Zeichnung */
 
 .titelblock {
   max-width: 1120px;
-  margin: 0 auto 28px;
+  margin: 0 auto;
 }
 
-.footer-tb { margin: 56px auto 0; }
+.footer-tb { margin-top: 56px; }
 
 .tb-grid {
   display: flex;
@@ -143,14 +185,18 @@ a { color: inherit; }
   margin: 18px 0 0;
 }
 
-.hero-grid {
+/* Technik: Tabelle + Eckdaten */
+
+.technik-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1.6fr 1fr;
   gap: 32px;
-  margin-top: 36px;
+  align-items: start;
+  margin-top: 8px;
 }
 
 #drop-zone {
+  margin-top: 28px;
   border: 1.5px dashed var(--schnitt);
   border-radius: 3px;
   background: var(--markierung);
@@ -698,7 +744,7 @@ fieldset:disabled { opacity: .5; }
 }
 
 @media (max-width: 820px) {
-  .hero-grid { grid-template-columns: 1fr; }
+  .technik-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

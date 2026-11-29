@@ -14,17 +14,13 @@
 </head>
 <body>
 
-  <header class="titelblock" id="top">
-    <div class="tb-grid">
-      <p class="tb-brand">Freisteller</p>
-      <p class="tb-desc">Hintergrund freischneiden – im Browser, ohne Upload</p>
-      <p class="tb-cell">Blatt 1/1</p>
-      <p class="tb-cell">Maßstab 1:1</p>
-      <p class="tb-cell">Datum <span id="sheet-date">–</span></p>
-      <a class="tb-cell" href="#ablauf">Ablauf</a>
-      <a class="tb-cell" href="#technik">Technik</a>
-      <a class="tb-cell" href="https://github.com/DerRuhige/bg-remover" rel="noopener">GitHub</a>
-    </div>
+  <header class="kopf" id="top">
+    <a class="brand" href="#top">Freisteller</a>
+    <nav>
+      <a href="#ablauf">Ablauf</a>
+      <a href="#technik">Technik</a>
+      <a href="https://github.com/DerRuhige/bg-remover" rel="noopener">GitHub</a>
+    </nav>
   </header>
 
   <main>
@@ -37,56 +33,35 @@
         ersten Modell-Lauf läuft alles offline.
       </p>
 
-      <div class="hero-grid">
-        <div class="einlegen">
-          <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
-            <strong>Bild hierher ziehen oder klicken</strong>
-            <span>JPG, PNG oder WebP – die Datei bleibt in diesem Browser</span>
-            <input type="file" id="file-input" accept="image/*" hidden />
-          </div>
-
-          <div class="pro-settings">
-            <p class="settings-title">Verarbeitungseinstellungen</p>
-            <div class="pro-grid">
-              <div class="field">
-                <label for="model-select">Modell</label>
-                <select id="model-select">
-                  <option value="small">Klein – 44 MB, schnellster Lauf</option>
-                  <option value="medium" selected>Mittel – 88 MB, guter Kompromiss</option>
-                  <option value="large">Groß – 176 MB, maximale Kantenschärfe</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="device-select">Recheneinheit</label>
-                <select id="device-select">
-                  <option value="gpu" selected>GPU – WebGPU, falls verfügbar</option>
-                  <option value="cpu">CPU – läuft überall, langsamer</option>
-                </select>
-              </div>
-            </div>
-            <p class="settings-note">Das Modell wird einmal geladen und vom Browser gespeichert – danach funktioniert Freisteller auch offline.</p>
-          </div>
-
-          <div id="error-box" hidden></div>
-        </div>
-
-        <aside class="spec" aria-label="Eckdaten">
-          <p class="spec-title">Eckdaten</p>
-          <dl class="spec-table">
-            <div><dt>Modell</dt><dd>ISNet (U²-Net)</dd></div>
-            <div><dt>Modellgrößen</dt><dd>44 / 88 / 176 MB</dd></div>
-            <div><dt>Laufzeit</dt><dd>ONNX Runtime Web</dd></div>
-            <div><dt>Beschleunigung</dt><dd>WebGPU, sonst CPU</dd></div>
-            <div><dt>Uploads</dt><dd>keine</dd></div>
-            <div><dt>Cookies / Tracking</dt><dd>keine</dd></div>
-            <div><dt>Preis</dt><dd>0 €</dd></div>
-          </dl>
-          <p class="spec-foot">
-            Genauigkeit und Laufzeit hängen von deiner Hardware ab.
-            Auf aktuellen Laptops dauert ein Lauf meist wenige Sekunden.
-          </p>
-        </aside>
+      <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
+        <strong>Bild hierher ziehen oder klicken</strong>
+        <span>JPG, PNG oder WebP – die Datei bleibt in diesem Browser</span>
+        <input type="file" id="file-input" accept="image/*" hidden />
       </div>
+
+      <div class="pro-settings">
+        <p class="settings-title">Verarbeitungseinstellungen</p>
+        <div class="pro-grid">
+          <div class="field">
+            <label for="model-select">Modell</label>
+            <select id="model-select">
+              <option value="small">Klein – 44 MB, schnellster Lauf</option>
+              <option value="medium" selected>Mittel – 88 MB, guter Kompromiss</option>
+              <option value="large">Groß – 176 MB, maximale Kantenschärfe</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="device-select">Recheneinheit</label>
+            <select id="device-select">
+              <option value="gpu" selected>GPU – WebGPU, falls verfügbar</option>
+              <option value="cpu">CPU – läuft überall, langsamer</option>
+            </select>
+          </div>
+        </div>
+        <p class="settings-note">Das Modell wird einmal geladen und vom Browser gespeichert – danach funktioniert Freisteller auch offline.</p>
+      </div>
+
+      <div id="error-box" hidden></div>
     </section>
 
     <section class="bogen workspace" id="workspace" hidden>
@@ -233,15 +208,34 @@
 
     <section class="bogen" id="technik">
       <h2>Technische Angaben</h2>
-      <table class="tech-table">
-        <tbody>
+      <div class="technik-grid">
+        <table class="tech-table">
+          <tbody>
           <tr><th scope="row">Modellarchitektur</th><td>ISNet (U²-Net-Familie) für Salienz-Segmentierung, in drei Varianten: isnet_quint8 (44 MB), isnet_fp16 (88 MB), isnet (176 MB)</td></tr>
           <tr><th scope="row">Laufzeit</th><td>ONNX Runtime Web – WebAssembly, optional mit WebGPU-Beschleunigung; ohne WebGPU läuft alles auf der CPU</td></tr>
           <tr><th scope="row">Datenschutz</th><td>Keine Uploads, keine Cookies, keine Analytics, keine Konten. Quellcode offen im <a href="https://github.com/DerRuhige/bg-remover" rel="noopener">GitHub-Repo</a>.</td></tr>
           <tr><th scope="row">Formate</th><td>Eingang: JPG, PNG, WebP · Ausgang: PNG (Transparenz), WebP und JPEG mit einstellbarer Qualität und Zielgröße</td></tr>
-          <tr><th scope="row">Anforderungen</th><td>Aktueller Chrome, Edge, Firefox oder Safari. WebGPU ist optional – ohne läuft alles auf der CPU.</td></tr>
-        </tbody>
-      </table>
+            <tr><th scope="row">Anforderungen</th><td>Aktueller Chrome, Edge, Firefox oder Safari. WebGPU ist optional – ohne läuft alles auf der CPU.</td></tr>
+          </tbody>
+        </table>
+
+        <aside class="spec" aria-label="Eckdaten">
+          <p class="spec-title">Eckdaten</p>
+          <dl class="spec-table">
+            <div><dt>Modell</dt><dd>ISNet (U²-Net)</dd></div>
+            <div><dt>Modellgrößen</dt><dd>44 / 88 / 176 MB</dd></div>
+            <div><dt>Laufzeit</dt><dd>ONNX Runtime Web</dd></div>
+            <div><dt>Beschleunigung</dt><dd>WebGPU, sonst CPU</dd></div>
+            <div><dt>Uploads</dt><dd>keine</dd></div>
+            <div><dt>Cookies / Tracking</dt><dd>keine</dd></div>
+            <div><dt>Preis</dt><dd>0 €</dd></div>
+          </dl>
+          <p class="spec-foot">
+            Genauigkeit und Laufzeit hängen von deiner Hardware ab.
+            Auf aktuellen Laptops dauert ein Lauf meist wenige Sekunden.
+          </p>
+        </aside>
+      </div>
     </section>
 
   </main>
@@ -255,7 +249,9 @@
         mit <a href="https://mistral.ai" rel="noopener"><strong>Mistral AI</strong></a>
         – Made in Europe.
       </p>
-      <p class="tb-cell">Kein Upload</p>
+      <p class="tb-cell">Blatt 1/1</p>
+      <p class="tb-cell">Maßstab 1:1</p>
+      <p class="tb-cell">Datum <span id="sheet-date">–</span></p>
       <a class="tb-cell" href="https://github.com/DerRuhige/bg-remover" rel="noopener">Quellcode</a>
     </div>
   </footer>

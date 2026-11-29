@@ -6,12 +6,14 @@
   "description": "Hintergrund-Entferner: KI läuft komplett im Browser, bereit für kostenloses Netlify-Hosting",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "test:e2e": "node e2e.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.1"
   }
 }

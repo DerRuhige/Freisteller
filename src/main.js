@@ -251,6 +251,16 @@ async function processFile(file) {
   }
 }
 
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.hidden = false;
+}
+
+function setProgress(percent, label) {
+  progressBar.style.width = `${percent}%`;
+  progressLabel.textContent = label;
+}
+
 function reset() {
   if (processing) return;
   if (originalUrl) URL.revokeObjectURL(originalUrl);

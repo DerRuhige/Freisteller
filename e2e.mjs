@@ -7,7 +7,7 @@ await new Promise(r => setTimeout(r, 3500));
 const browser = await chromium.launch({
   executablePath: '/home/appuser/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell',
 });
-const page = await browser.newPage();
+const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } });
 const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
@@ -45,6 +45,8 @@ console.log('Meta initial:', await page.textContent('#output-meta'));
 
 let maskOutcome = 'übersprungen';
 if (outcome === 'ERGEBNIS ANGEZEIGT') {
+  await page.locator('#result-img').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   await page.click('input[name="mask-mode"][value="remove"]');
   const overlayVisible = await page.isVisible('#mask-overlay');
   const box = await page.locator('#result-img').boundingBox();

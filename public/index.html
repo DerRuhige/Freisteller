@@ -4,44 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Freisteller – Hintergrund entfernen, ohne Upload</title>
-  <meta name="description" content="Freisteller schneidet Hintergründe mit dem U2Net-Modell aus – per WebAssembly im eigenen Browser. Kein Upload, kein Konto, Quellcode offen." />
-  <meta name="theme-color" content="#f1efe9" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121212'/><rect x='18' y='18' width='40' height='40' fill='%23ffd21e'/><rect x='42' y='42' width='40' height='40' fill='%23ffffff'/></svg>" />
+  <meta name="description" content="Freisteller schneidet Hintergründe mit dem ISNet-Modell aus – per WebAssembly im eigenen Browser. Kein Upload, kein Konto, Quellcode offen." />
+  <meta name="theme-color" content="#355e4b" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23355e4b'/><rect x='20' y='20' width='60' height='60' fill='%23faf9f6'/><circle cx='66' cy='66' r='16' fill='%23355e4b'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
 
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Freisteller</a>
-      <nav class="nav-links">
-        <a href="#ablauf">Ablauf</a>
-        <a href="#technik">Technisches</a>
-        <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">GitHub ↗</a>
-      </nav>
+  <header class="titelblock" id="top">
+    <div class="tb-grid">
+      <p class="tb-brand">Freisteller</p>
+      <p class="tb-desc">Hintergrund freischneiden – im Browser, ohne Upload</p>
+      <p class="tb-cell">Blatt 1/1</p>
+      <p class="tb-cell">Maßstab 1:1</p>
+      <p class="tb-cell">Datum <span id="sheet-date">–</span></p>
+      <a class="tb-cell" href="#ablauf">Ablauf</a>
+      <a class="tb-cell" href="#technik">Technik</a>
+      <a class="tb-cell" href="https://github.com/DerRuhige/bg-remover" rel="noopener">GitHub</a>
     </div>
   </header>
 
-  <main id="top">
+  <main>
 
-    <section class="hero">
-      <div class="hero-main">
-        <p class="eyebrow">Lokales Werkzeug · Kein Upload · Offener Quellcode</p>
-        <h1>Hintergrund raus.<br />Dein Bild bleibt<br />auf <span class="mark">deinem</span> Rechner.</h1>
-        <p class="lede">
-          Freisteller rechnet das U2Net-Modell per WebAssembly direkt in deinem Browser.
-          Es gibt keinen Server, der dein Bild sehen könnte – das kannst du im
-          Netzwerk-Tab deines Browsers nachprüfen: Nach dem einmaligen Laden des Modells
-          bleibt jede Anfrage lokal.
-        </p>
+    <section class="bogen hero">
+      <h1>Bild einlegen.<br />Hintergrund fällt.</h1>
+      <p class="lede">
+        Freisteller schneidet das Motiv aus deinem Bild – das ISNet-Modell rechnet per
+        WebAssembly direkt in deinem Browser. Kein Server sieht dein Bild; nach dem
+        ersten Modell-Lauf läuft alles offline.
+      </p>
 
-        <div class="upload-card">
+      <div class="hero-grid">
+        <div class="einlegen">
           <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
             <strong>Bild hierher ziehen oder klicken</strong>
-            <span>JPG, PNG oder WebP · die Datei bleibt im Browser-Speicher</span>
+            <span>JPG, PNG oder WebP – die Datei bleibt in diesem Browser</span>
             <input type="file" id="file-input" accept="image/*" hidden />
           </div>
 
@@ -66,33 +66,33 @@
             </div>
             <p class="settings-note">Das Modell wird einmal geladen und vom Browser gespeichert – danach funktioniert Freisteller auch offline.</p>
           </div>
+
+          <div id="error-box" hidden></div>
         </div>
 
-        <div id="error-box" hidden></div>
+        <aside class="spec" aria-label="Eckdaten">
+          <p class="spec-title">Eckdaten</p>
+          <dl class="spec-table">
+            <div><dt>Modell</dt><dd>ISNet (U²-Net)</dd></div>
+            <div><dt>Modellgrößen</dt><dd>44 / 88 / 176 MB</dd></div>
+            <div><dt>Laufzeit</dt><dd>ONNX Runtime Web</dd></div>
+            <div><dt>Beschleunigung</dt><dd>WebGPU, sonst CPU</dd></div>
+            <div><dt>Uploads</dt><dd>keine</dd></div>
+            <div><dt>Cookies / Tracking</dt><dd>keine</dd></div>
+            <div><dt>Preis</dt><dd>0 €</dd></div>
+          </dl>
+          <p class="spec-foot">
+            Genauigkeit und Laufzeit hängen von deiner Hardware ab.
+            Auf aktuellen Laptops dauert ein Lauf meist wenige Sekunden.
+          </p>
+        </aside>
       </div>
-
-      <aside class="spec" aria-label="Technische Eckdaten">
-        <p class="spec-title">Eckdaten</p>
-        <dl class="spec-table">
-          <div><dt>Modell</dt><dd>ISNet (U²-Net)</dd></div>
-          <div><dt>Modellgrößen</dt><dd>44 / 88 / 176 MB</dd></div>
-          <div><dt>Laufzeit</dt><dd>ONNX Runtime Web</dd></div>
-          <div><dt>Beschleunigung</dt><dd>WebGPU, sonst CPU</dd></div>
-          <div><dt>Uploads</dt><dd>keine</dd></div>
-          <div><dt>Cookies / Tracking</dt><dd>keine</dd></div>
-          <div><dt>Preis</dt><dd>0 €</dd></div>
-        </dl>
-        <p class="spec-foot">
-          Genauigkeit und Laufzeit hängen von deiner Hardware ab.
-          Auf aktuellen Laptops dauert ein Lauf meist wenige Sekunden.
-        </p>
-      </aside>
     </section>
 
-    <section id="workspace" hidden>
+    <section class="bogen workspace" id="workspace" hidden>
       <div class="workspace-head">
         <h2>Ergebnis</h2>
-        <button type="button" class="link-btn" id="reset-btn">Anderes Bild wählen</button>
+        <button type="button" class="mini-btn" id="reset-btn">Anderes Bild einlegen</button>
       </div>
 
       <div class="workspace-grid">
@@ -102,21 +102,30 @@
             <div class="image-frame"><img id="original-img" alt="Originalbild" /></div>
           </figure>
           <figure>
-            <figcaption>Ergebnis</figcaption>
-            <div class="image-frame checkered" id="result-frame">
+            <figcaption>Freisteller</figcaption>
+            <div class="image-frame result-frame" id="result-frame">
               <div class="result-wrap" id="result-wrap">
                 <img id="result-img" alt="Bild ohne Hintergrund" hidden />
+                <img id="result-original" alt="" aria-hidden="true" hidden />
                 <canvas id="mask-overlay" hidden></canvas>
               </div>
               <div id="result-placeholder">
-                <div class="spinner" aria-hidden="true"></div>
-                <p id="placeholder-text">Modell wird geladen – dein Bild bleibt dabei auf diesem Gerät.</p>
+                <p id="placeholder-text">Schere läuft – dein Bild bleibt dabei auf diesem Gerät.</p>
               </div>
             </div>
           </figure>
-          <div id="progress-section">
-            <div class="progress-track"><div id="progress-bar"></div></div>
-            <div id="progress-label">Modell wird geladen …</div>
+          <div id="progress-section" hidden>
+            <div class="progress-track">
+              <div id="progress-bar"></div>
+              <svg id="progress-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div id="progress-label">Schere läuft …</div>
           </div>
         </div>
 
@@ -161,10 +170,10 @@
               </div>
               <div class="swatch-row" id="swatch-row">
                 <button type="button" class="swatch" data-color="#ffffff" style="--c:#ffffff" aria-label="Weiß"></button>
-                <button type="button" class="swatch" data-color="#121212" style="--c:#121212" aria-label="Schwarz"></button>
-                <button type="button" class="swatch" data-color="#ffd21e" style="--c:#ffd21e" aria-label="Gelb"></button>
+                <button type="button" class="swatch" data-color="#24241e" style="--c:#24241e" aria-label="Schwarz"></button>
+                <button type="button" class="swatch" data-color="#d64530" style="--c:#d64530" aria-label="Rot"></button>
+                <button type="button" class="swatch" data-color="#355e4b" style="--c:#355e4b" aria-label="Grün"></button>
                 <button type="button" class="swatch" data-color="#1d4ed8" style="--c:#1d4ed8" aria-label="Blau"></button>
-                <button type="button" class="swatch" data-color="#0e6b3f" style="--c:#0e6b3f" aria-label="Grün"></button>
                 <label class="swatch custom" title="Eigene Farbe">
                   <input type="color" id="color-picker" value="#ffffff" />
                 </label>
@@ -204,38 +213,31 @@
       </div>
     </section>
 
-    <section class="statement">
-      <p>Deine Bilder, <span class="mark-ink">dein Rechner</span>. Es gibt keinen Server, der sie empfangen könnte.</p>
-    </section>
-
-    <section class="steps" id="ablauf">
-      <h2>So läuft ein Freisteller ab</h2>
-      <ol class="step-list">
+    <section class="bogen" id="ablauf">
+      <h2>Arbeitsanweisung</h2>
+      <ol class="anweisung">
         <li>
-          <span class="step-num">01</span>
-          <h3>Bild rein</h3>
-          <p>JPG, PNG oder WebP per Drag & Drop oder Dateiauswahl. Die Datei wird nur in den Browserspeicher gelesen – nicht gesendet.</p>
+          <h3>Bild einlegen</h3>
+          <p>JPG, PNG oder WebP per Drag &amp; Drop oder Dateiauswahl. Die Datei wird nur in den Browserspeicher gelesen – nicht gesendet.</p>
         </li>
         <li>
-          <span class="step-num">02</span>
-          <h3>Modell rechnet</h3>
-          <p>ISNet berechnet eine Alpha-Maske und trennt Motiv von Hintergrund. Der erste Lauf lädt das gewählte Modell (44–176 MB), danach kommt es aus dem Cache.</p>
+          <h3>Schere läuft</h3>
+          <p>ISNet berechnet die Alpha-Maske und trennt Motiv von Hintergrund. Beim ersten Lauf wird das gewählte Modell geladen (44–176 MB), danach kommt es aus dem Browser-Cache.</p>
         </li>
         <li>
-          <span class="step-num">03</span>
-          <h3>Anpassen, speichern</h3>
-          <p>Hintergrundfarbe, Größe, Format und Qualität lassen sich live am Ergebnis ändern – ohne erneuten Modelllauf. Dann als Datei speichern.</p>
+          <h3>Nacharbeiten, speichern</h3>
+          <p>Einzelne Stellen mit dem Pinsel weg- oder zurückmalen. Hintergrundfarbe, Größe, Format und Qualität ändern sich live – ohne erneuten Modelllauf. Dann als Datei speichern.</p>
         </li>
       </ol>
     </section>
 
-    <section class="techspec" id="technik">
+    <section class="bogen" id="technik">
       <h2>Technische Angaben</h2>
       <table class="tech-table">
         <tbody>
           <tr><th scope="row">Modellarchitektur</th><td>ISNet (U²-Net-Familie) für Salienz-Segmentierung, in drei Varianten: isnet_quint8 (44 MB), isnet_fp16 (88 MB), isnet (176 MB)</td></tr>
           <tr><th scope="row">Laufzeit</th><td>ONNX Runtime Web – WebAssembly, optional mit WebGPU-Beschleunigung; ohne WebGPU läuft alles auf der CPU</td></tr>
-          <tr><th scope="row">Datenschutz</th><td>Keine Uploads, keine Cookies, keine Analytics, keine Konten. Quellcode offen im <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">GitHub-Repo</a>.</td></tr>
+          <tr><th scope="row">Datenschutz</th><td>Keine Uploads, keine Cookies, keine Analytics, keine Konten. Quellcode offen im <a href="https://github.com/DerRuhige/bg-remover" rel="noopener">GitHub-Repo</a>.</td></tr>
           <tr><th scope="row">Formate</th><td>Eingang: JPG, PNG, WebP · Ausgang: PNG (Transparenz), WebP und JPEG mit einstellbarer Qualität und Zielgröße</td></tr>
           <tr><th scope="row">Anforderungen</th><td>Aktueller Chrome, Edge, Firefox oder Safari. WebGPU ist optional – ohne läuft alles auf der CPU.</td></tr>
         </tbody>
@@ -244,21 +246,17 @@
 
   </main>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <p class="footer-brand">Freisteller</p>
-      <div class="footer-cols">
-        <p>
-          Ein lokales Werkzeug ohne Server. Gebaut von
-          <a href="https://github.com/DerRuhige" target="_blank" rel="noopener">DerRuhige</a>
-          mit Unterstützung von
-          <a href="https://mistral.ai" target="_blank" rel="noopener"><strong>Mistral AI</strong></a>
-          – Made in Europe.
-        </p>
-        <p class="footer-links">
-          <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">Quellcode auf GitHub ↗</a>
-        </p>
-      </div>
+  <footer class="titelblock footer-tb">
+    <div class="tb-grid">
+      <p class="tb-brand">Freisteller</p>
+      <p class="tb-desc">
+        Gebaut von
+        <a href="https://github.com/DerRuhige" rel="noopener">DerRuhige</a>
+        mit <a href="https://mistral.ai" rel="noopener"><strong>Mistral AI</strong></a>
+        – Made in Europe.
+      </p>
+      <p class="tb-cell">Kein Upload</p>
+      <a class="tb-cell" href="https://github.com/DerRuhige/bg-remover" rel="noopener">Quellcode</a>
     </div>
   </footer>
 

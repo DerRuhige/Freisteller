@@ -11,7 +11,8 @@ Gerät nie.
 - Bild per Drag & Drop oder Dateiauswahl laden
 - Drei Modellgrößen wählbar: klein (44 MB), mittel (88 MB), groß (176 MB)
 - Recheneinheit wählbar: WebGPU (beschleunigt) oder CPU (läuft überall)
-- Vorher/Nachher-Vorschau mit Transparenz-Schachbrett
+- Vorher/Nachher-Vorschau – Transparenz zeigt die grüne Schneidematte, kein Schachbrett
+- Nach dem Freistellen zeichnet sich die Schnittlinie, und die Original-Ebene fällt vom Bogen (bei reduzierter Bewegung wird hart geschnitten)
 - Maskierungs-Editor: falsch entfernte Stellen zurückholen oder Reste wegmachen (Pinsel mit Größe, weicher Kante, Rückgängig)
 - Live-Anpassungen am Ergebnis ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, Dateiformat (PNG/WebP/JPEG), Qualität
 - Größen- und Dateigrößenanzeige vor dem Download
@@ -37,7 +38,7 @@ Danach http://localhost:3000 im Browser öffnen.
 ```
 public/index.html   – Oberfläche (Landingpage + Werkzeug)
 src/main.js         – Logik: Upload, KI-Aufruf, Live-Anpassung, Export
-src/style.css       – Design (Space Grotesk + IBM Plex Mono, Werkzeug-Optik)
+src/style.css       – Design (Overpass, Konzept „Der Schnittbogen“: Bogen auf der Schneidematte, Titelblock, Schnittlinie)
 build.mjs           – esbuild-Bundle nach dist/
 ```
 

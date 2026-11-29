@@ -33,6 +33,9 @@ const sizeSelect = $('size-select');
 const outputMeta = $('output-meta');
 
 const maskOverlay = $('mask-overlay');
+const resultOriginal = $('result-original');
+const scissorsEl = $('progress-scissors');
+const sheetDate = $('sheet-date');
 const maskModeRadios = document.querySelectorAll('input[name="mask-mode"]');
 const brushSize = $('brush-size');
 const brushSizeValue = $('brush-size-value');
@@ -43,6 +46,9 @@ const downloadBtn = $('download-btn');
 const resetBtn = $('reset-btn');
 
 const COLORS = { remove: '#ff3b30', keep: '#2fbf5f' };
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+sheetDate.textContent = new Date().toLocaleDateString('de-DE');
 const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
 const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };
 
@@ -68,6 +74,7 @@ let painting = false;
 let stroke = null;
 let lastPaint = null;
 let overlayRaf = null;
+let fallen = false;
 
 dropZone.addEventListener('click', () => {
   if (!processing) fileInput.click();
@@ -389,7 +396,6 @@ async function render() {
   if (renderUrl) URL.revokeObjectURL(renderUrl);
   renderUrl = URL.createObjectURL(exportBlob);
   resultImg.src = renderUrl;
-  resultFrame.classList.toggle('checkered', !fillBackground);
 
   const sizeKb = exportBlob.size > 1024 * 1024
     ? `${(exportBlob.size / (1024 * 1024)).toFixed(1)} MB`
@@ -419,6 +425,9 @@ async function processFile(file) {
 
   resultImg.hidden = true;
   resultImg.removeAttribute('src');
+  resultOriginal.hidden = true;
+  resultFrame.classList.remove('cut', 'fall');
+  fallen = false;
   resultPlaceholder.hidden = false;
   adjustFieldset.disabled = true;
   downloadBtn.disabled = true;
@@ -460,6 +469,7 @@ async function processFile(file) {
     await render();
     progressSection.hidden = true;
     downloadBtn.disabled = false;
+    playFall();
   } catch (error) {
     console.error(error);
     showError(`Freistellen fehlgeschlagen: ${error.message}. Beim ersten Einsatz muss das Modell (~44–176 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.`);
@@ -468,8 +478,27 @@ async function processFile(file) {
   }
 }
 
+function playFall() {
+  if (fallen) return;
+  fallen = true;
+  if (reducedMotion.matches) return;
+  resultOriginal.src = originalUrl;
+  resultOriginal.hidden = false;
+  resultFrame.classList.add('cut');
+  setTimeout(() => {
+    resultFrame.classList.add('fall');
+    setTimeout(() => {
+      resultOriginal.hidden = true;
+      resultFrame.classList.remove('cut', 'fall');
+    }, 800);
+  }, 650);
+}
+
 function reset() {
   if (processing) return;
+  fallen = false;
+  resultOriginal.hidden = true;
+  resultFrame.classList.remove('cut', 'fall');
   if (originalUrl) URL.revokeObjectURL(originalUrl);
   if (rawCutoutUrl) URL.revokeObjectURL(rawCutoutUrl);
   if (renderUrl) URL.revokeObjectURL(renderUrl);
@@ -497,5 +526,6 @@ function showError(message) {
 
 function setProgress(percent, label) {
   progressBar.style.width = `${percent}%`;
+  scissorsEl.style.left = `${percent}%`;
   progressLabel.textContent = label;
 }

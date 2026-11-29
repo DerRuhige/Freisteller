@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hintergrund entfernen – lokal im Browser</title>
+  <meta name="description" content="Hintergrund von Bildern per KI entfernen. Läuft komplett lokal im Browser – Bilder verlassen dein Gerät nicht." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <span class="privacy-badge">🔒 100 % lokal – Bilder verlassen dein Gerät nicht</span>
+  <h1>Hintergrund entfernen</h1>
+  <p class="subtitle">
+    Lade ein Bild hoch und die KI (U2Net, per WebAssembly im Browser) schneidet den Hintergrund aus.
+    Ergebnis als PNG mit Transparenz.
+  </p>
+
+  <main>
+    <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
+      <span class="icon">🖼️</span>
+      <strong>Bild hierher ziehen</strong>
+      <span>oder klicken, um eine Datei auszuwählen (PNG, JPG, WebP)</span>
+      <input type="file" id="file-input" accept="image/*" hidden />
+    </div>
+
+    <div id="error-box" hidden></div>
+
+    <div id="workspace" hidden>
+      <div class="previews">
+        <figure>
+          <figcaption>Original</figcaption>
+          <div class="image-frame"><img id="original-img" alt="Originalbild" /></div>
+        </figure>
+        <figure>
+          <figcaption>Ohne Hintergrund</figcaption>
+          <div class="image-frame" id="result-frame">
+            <img id="result-img" alt="Bild ohne Hintergrund" hidden />
+            <div id="result-placeholder">Noch nicht verarbeitet …</div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <label for="model-select">Modell</label>
+          <div class="control-row">
+            <select id="model-select">
+              <option value="small">Schnell (klein)</option>
+              <option value="medium" selected>Qualität (mittel)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Hintergrund im Ergebnis</label>
+          <div class="control-row">
+            <input type="checkbox" id="transparent-toggle" checked />
+            <span>Transparent</span>
+            <input type="color" id="color-picker" value="#ffffff" disabled />
+          </div>
+        </div>
+
+        <div class="control-group" id="progress-section" hidden>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <div id="progress-label">Modell wird geladen …</div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button id="download-btn" disabled>⬇️ PNG herunterladen</button>
+        <button id="reset-btn">Neues Bild</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      Beim ersten Einsatz wird das KI-Modell einmalig aus dem Netz geladen (~45 MB beim
+      schnellen, ~90 MB beim Qualitäts-Modell) und vom Browser zwischengespeichert. Danach
+      funktioniert alles offline. Deine Bilder werden nur im Browser
+      verarbeitet – es gibt keinen Server, der sie empfängt.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

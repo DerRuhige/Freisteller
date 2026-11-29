@@ -1,0 +1,17 @@
+{
+  "name": "local-bg-remover",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hintergrund-Entferner: KI läuft komplett im Browser, bereit für kostenloses Netlify-Hosting",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npx serve ."
+  },
+  "dependencies": {
+    "@imgly/background-removal": "^1.7.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

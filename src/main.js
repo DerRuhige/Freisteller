@@ -19,7 +19,6 @@ const progressLabel = $('progress-label');
 
 const modelSelect = $('model-select');
 const deviceSelect = $('device-select');
-const settingsHint = $('settings-hint');
 
 const adjustFieldset = $('adjust-fieldset');
 const bgRadios = document.querySelectorAll('input[name="bg-mode"]');
@@ -94,10 +93,6 @@ downloadBtn.addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
-modelSelect.addEventListener('change', updateSettingsHint);
-deviceSelect.addEventListener('change', updateSettingsHint);
-updateSettingsHint();
-
 bgRadios.forEach((radio) => {
   radio.addEventListener('change', () => {
     updateSwatchActive();
@@ -133,12 +128,6 @@ qualityRange.addEventListener('input', () => {
 });
 
 sizeSelect.addEventListener('change', scheduleRender);
-
-function updateSettingsHint() {
-  const model = modelSelect.value === 'small' ? 'Klein' : 'Mittel';
-  const device = deviceSelect.value === 'gpu' ? 'GPU' : 'CPU';
-  settingsHint.textContent = `${model} · ${device}`;
-}
 
 function setBgMode(mode) {
   document.querySelector(`input[name="bg-mode"][value="${mode}"]`).checked = true;

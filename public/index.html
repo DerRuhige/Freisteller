@@ -3,27 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freisteller – Hintergrund per KI entfernen, direkt im Browser</title>
-  <meta name="description" content="Freisteller schneidet den Hintergrund aus deinen Bildern – per neuronalem Netz, komplett lokal im Browser. Kein Upload, keine Anmeldung, kostenlos." />
-  <meta name="theme-color" content="#f6f4ef" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e4570f'/><text x='50' y='72' font-size='58' text-anchor='middle' fill='white' font-family='Georgia'>F</text></svg>" />
+  <title>Freisteller – Hintergrund entfernen, ohne Upload</title>
+  <meta name="description" content="Freisteller schneidet Hintergründe mit dem U2Net-Modell aus – per WebAssembly im eigenen Browser. Kein Upload, kein Konto, Quellcode offen." />
+  <meta name="theme-color" content="#f1efe9" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121212'/><rect x='18' y='18' width='40' height='40' fill='%23ffd21e'/><rect x='42' y='42' width='40' height='40' fill='%23ffffff'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
 
   <header class="nav">
     <div class="nav-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark">F</span>
-        <span class="brand-name">Freisteller</span>
-      </a>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Freisteller</a>
       <nav class="nav-links">
-        <a href="#ablauf">So funktioniert's</a>
-        <a href="#warum">Warum lokal</a>
-        <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">GitHub</a>
+        <a href="#ablauf">Ablauf</a>
+        <a href="#technik">Technisches</a>
+        <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -31,53 +28,70 @@
   <main id="top">
 
     <section class="hero">
-      <p class="eyebrow">Kein Upload · Kein Konto · Keine Kosten</p>
-      <h1>Der Hintergrund geht.<br /><em>Dein Motiv bleibt.</em></h1>
-      <p class="lede">
-        Freisteller trennt Motiv und Hintergrund mit einem neuronalen Netz – und das
-        komplett in deinem Browser. Deine Bilder werden nie hochgeladen.
-      </p>
+      <div class="hero-main">
+        <p class="eyebrow">Lokales Werkzeug · Kein Upload · Offener Quellcode</p>
+        <h1>Hintergrund raus.<br />Dein Bild bleibt<br />auf <span class="mark">deinem</span> Rechner.</h1>
+        <p class="lede">
+          Freisteller rechnet das U2Net-Modell per WebAssembly direkt in deinem Browser.
+          Es gibt keinen Server, der dein Bild sehen könnte – das kannst du im
+          Netzwerk-Tab deines Browsers nachprüfen: Nach dem einmaligen Laden des Modells
+          bleibt jede Anfrage lokal.
+        </p>
 
-      <div class="upload-card">
-        <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
-          <div class="drop-icon" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="M21 15.5 16 10.5 5.5 21"/></svg>
+        <div class="upload-card">
+          <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
+            <strong>Bild hierher ziehen oder klicken</strong>
+            <span>JPG, PNG oder WebP · die Datei bleibt im Browser-Speicher</span>
+            <input type="file" id="file-input" accept="image/*" hidden />
           </div>
-          <strong>Bild hierher ziehen</strong>
-          <span>oder klicken – JPG, PNG oder WebP, bis zu ca. 20 MP</span>
-          <input type="file" id="file-input" accept="image/*" hidden />
+
+          <div class="pro-settings">
+            <p class="settings-title">Verarbeitungseinstellungen</p>
+            <div class="pro-grid">
+              <div class="field">
+                <label for="model-select">Modell</label>
+                <select id="model-select">
+                  <option value="small">Klein – 44 MB, schnellster Lauf</option>
+                  <option value="medium" selected>Mittel – 88 MB, guter Kompromiss</option>
+                  <option value="large">Groß – 176 MB, maximale Kantenschärfe</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="device-select">Recheneinheit</label>
+                <select id="device-select">
+                  <option value="gpu" selected>GPU – WebGPU, falls verfügbar</option>
+                  <option value="cpu">CPU – läuft überall, langsamer</option>
+                </select>
+              </div>
+            </div>
+            <p class="settings-note">Das Modell wird einmal geladen und vom Browser gespeichert – danach funktioniert Freisteller auch offline.</p>
+          </div>
         </div>
 
-        <details class="pro-settings" id="pro-settings">
-          <summary>
-            <span>Verarbeitungseinstellungen</span>
-            <span class="summary-hint" id="settings-hint">Mittel · GPU</span>
-          </summary>
-          <div class="pro-grid">
-            <div class="field">
-              <label for="model-select">Modell</label>
-              <select id="model-select">
-                <option value="small">Klein – sehr schnell (~45 MB)</option>
-                <option value="medium" selected>Mittel – beste Qualität (~90 MB)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="device-select">Recheneinheit</label>
-              <select id="device-select">
-                <option value="gpu" selected>GPU (WebGPU, falls verfügbar)</option>
-                <option value="cpu">CPU (kompatibler)</option>
-              </select>
-            </div>
-          </div>
-        </details>
+        <div id="error-box" hidden></div>
       </div>
 
-      <div id="error-box" hidden></div>
+      <aside class="spec" aria-label="Technische Eckdaten">
+        <p class="spec-title">Eckdaten</p>
+        <dl class="spec-table">
+          <div><dt>Modell</dt><dd>ISNet (U²-Net)</dd></div>
+          <div><dt>Modellgrößen</dt><dd>44 / 88 / 176 MB</dd></div>
+          <div><dt>Laufzeit</dt><dd>ONNX Runtime Web</dd></div>
+          <div><dt>Beschleunigung</dt><dd>WebGPU, sonst CPU</dd></div>
+          <div><dt>Uploads</dt><dd>keine</dd></div>
+          <div><dt>Cookies / Tracking</dt><dd>keine</dd></div>
+          <div><dt>Preis</dt><dd>0 €</dd></div>
+        </dl>
+        <p class="spec-foot">
+          Genauigkeit und Laufzeit hängen von deiner Hardware ab.
+          Auf aktuellen Laptops dauert ein Lauf meist wenige Sekunden.
+        </p>
+      </aside>
     </section>
 
     <section id="workspace" hidden>
       <div class="workspace-head">
-        <h2>Dein Freisteller</h2>
+        <h2>Ergebnis</h2>
         <button type="button" class="link-btn" id="reset-btn">Anderes Bild wählen</button>
       </div>
 
@@ -93,7 +107,7 @@
               <img id="result-img" alt="Bild ohne Hintergrund" hidden />
               <div id="result-placeholder">
                 <div class="spinner" aria-hidden="true"></div>
-                <p>Die KI arbeitet – dein Bild bleibt dabei auf diesem Gerät.</p>
+                <p id="placeholder-text">Modell wird geladen – dein Bild bleibt dabei auf diesem Gerät.</p>
               </div>
             </div>
           </figure>
@@ -120,10 +134,10 @@
               </div>
               <div class="swatch-row" id="swatch-row">
                 <button type="button" class="swatch" data-color="#ffffff" style="--c:#ffffff" aria-label="Weiß"></button>
-                <button type="button" class="swatch" data-color="#16130e" style="--c:#16130e" aria-label="Schwarz"></button>
-                <button type="button" class="swatch" data-color="#e4570f" style="--c:#e4570f" aria-label="Orange"></button>
+                <button type="button" class="swatch" data-color="#121212" style="--c:#121212" aria-label="Schwarz"></button>
+                <button type="button" class="swatch" data-color="#ffd21e" style="--c:#ffd21e" aria-label="Gelb"></button>
                 <button type="button" class="swatch" data-color="#1d4ed8" style="--c:#1d4ed8" aria-label="Blau"></button>
-                <button type="button" class="swatch" data-color="#15803d" style="--c:#15803d" aria-label="Grün"></button>
+                <button type="button" class="swatch" data-color="#0e6b3f" style="--c:#0e6b3f" aria-label="Grün"></button>
                 <label class="swatch custom" title="Eigene Farbe">
                   <input type="color" id="color-picker" value="#ffffff" />
                 </label>
@@ -143,8 +157,8 @@
             <div class="field">
               <label for="format-select">Dateiformat</label>
               <select id="format-select">
-                <option value="png" selected>PNG – Transparenz</option>
-                <option value="webp">WebP – klein</option>
+                <option value="png" selected>PNG – mit Transparenz</option>
+                <option value="webp">WebP – kleine Datei</option>
                 <option value="jpeg">JPEG – ohne Transparenz</option>
               </select>
             </div>
@@ -158,66 +172,66 @@
               <span id="output-meta"></span>
             </div>
           </fieldset>
-          <button type="button" id="download-btn" disabled>Herunterladen</button>
+          <button type="button" id="download-btn" disabled>Datei speichern</button>
         </aside>
       </div>
     </section>
 
+    <section class="statement">
+      <p>Deine Bilder, <span class="mark-ink">dein Rechner</span>. Es gibt keinen Server, der sie empfangen könnte.</p>
+    </section>
+
     <section class="steps" id="ablauf">
-      <h2>In drei Schritten</h2>
+      <h2>So läuft ein Freisteller ab</h2>
       <ol class="step-list">
         <li>
-          <span class="step-num">1</span>
-          <h3>Bild wählen</h3>
-          <p>Per Drag & Drop oder Dateiauswahl. Das Bild bleibt auf deinem Gerät – es gibt nichts zu uploaden.</p>
+          <span class="step-num">01</span>
+          <h3>Bild rein</h3>
+          <p>JPG, PNG oder WebP per Drag & Drop oder Dateiauswahl. Die Datei wird nur in den Browserspeicher gelesen – nicht gesendet.</p>
         </li>
         <li>
-          <span class="step-num">2</span>
-          <h3>KI freistellt</h3>
-          <p>Ein neuronales Netz (U2Net) erkennt Motiv und Hintergrund pixelgenau – per WebAssembly auf deiner Hardware.</p>
+          <span class="step-num">02</span>
+          <h3>Modell rechnet</h3>
+          <p>ISNet berechnet eine Alpha-Maske und trennt Motiv von Hintergrund. Der erste Lauf lädt das gewählte Modell (44–176 MB), danach kommt es aus dem Cache.</p>
         </li>
         <li>
-          <span class="step-num">3</span>
-          <h3>Anpassen & speichern</h3>
-          <p>Hintergrundfarbe, Format, Qualität und Größe live einstellen und als fertige Datei herunterladen.</p>
+          <span class="step-num">03</span>
+          <h3>Anpassen, speichern</h3>
+          <p>Hintergrundfarbe, Größe, Format und Qualität lassen sich live am Ergebnis ändern – ohne erneuten Modelllauf. Dann als Datei speichern.</p>
         </li>
       </ol>
     </section>
 
-    <section class="features" id="warum">
-      <div class="feature">
-        <h3>Privat by Design</h3>
-        <p>Kein Server, kein Upload, keine Cookies. Der Quellcode ist offen einsehbar.</p>
-      </div>
-      <div class="feature">
-        <h3>Offline nach dem ersten Besuch</h3>
-        <p>Das Modell wird einmal geladen und gecacht. Danach funktioniert alles ohne Internet.</p>
-      </div>
-      <div class="feature">
-        <h3>Echt anpassbar</h3>
-        <p>Transparent, farbig, PNG, WebP oder JPEG – du bestimmst Format, Größe und Qualität.</p>
-      </div>
-      <div class="feature">
-        <h3>Gebaut in Europa</h3>
-        <p>Entwickelt mit Mistral AI – Made in Europe. Kostenlos und ohne Limits.</p>
-      </div>
+    <section class="techspec" id="technik">
+      <h2>Technische Angaben</h2>
+      <table class="tech-table">
+        <tbody>
+          <tr><th scope="row">Modellarchitektur</th><td>ISNet (U²-Net-Familie) für Salienz-Segmentierung, in drei Varianten: isnet_quint8 (44 MB), isnet_fp16 (88 MB), isnet (176 MB)</td></tr>
+          <tr><th scope="row">Laufzeit</th><td>ONNX Runtime Web – WebAssembly, optional mit WebGPU-Beschleunigung; ohne WebGPU läuft alles auf der CPU</td></tr>
+          <tr><th scope="row">Datenschutz</th><td>Keine Uploads, keine Cookies, keine Analytics, keine Konten. Quellcode offen im <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">GitHub-Repo</a>.</td></tr>
+          <tr><th scope="row">Formate</th><td>Eingang: JPG, PNG, WebP · Ausgang: PNG (Transparenz), WebP und JPEG mit einstellbarer Qualität und Zielgröße</td></tr>
+          <tr><th scope="row">Anforderungen</th><td>Aktueller Chrome, Edge, Firefox oder Safari. WebGPU ist optional – ohne läuft alles auf der CPU.</td></tr>
+        </tbody>
+      </table>
     </section>
 
   </main>
 
   <footer class="footer">
     <div class="footer-inner">
-      <div class="mistral-badge">
-        <svg class="mistral-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h3.6v3.6H3zM6.6 6.6h3.6v3.6H6.6zM10.2 3h3.6v3.6h-3.6zM10.2 10.2h3.6v3.6h-3.6zM13.8 6.6h3.6v3.6h-3.6zM17.4 3H21v3.6h-3.6zM3 13.8h18V21H3z"/></svg>
-        <span>Built with <strong>Mistral AI</strong> · Made in Europe</span>
+      <p class="footer-brand">Freisteller</p>
+      <div class="footer-cols">
+        <p>
+          Ein lokales Werkzeug ohne Server. Gebaut von
+          <a href="https://github.com/DerRuhige" target="_blank" rel="noopener">DerRuhige</a>
+          mit Unterstützung von
+          <a href="https://mistral.ai" target="_blank" rel="noopener"><strong>Mistral AI</strong></a>
+          – Made in Europe.
+        </p>
+        <p class="footer-links">
+          <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">Quellcode auf GitHub ↗</a>
+        </p>
       </div>
-      <p class="footer-note">
-        Beim ersten Einsatz wird das KI-Modell (~45–90 MB) einmalig geladen und vom Browser
-        gespeichert. Danach läuft alles offline. Bilder werden ausschließlich lokal verarbeitet.
-      </p>
-      <p class="footer-links">
-        <a href="https://github.com/DerRuhige/bg-remover" target="_blank" rel="noopener">Quellcode auf GitHub</a>
-      </p>
     </div>
   </footer>
 

@@ -1,18 +1,20 @@
 # Freisteller
 
-**Built with [Mistral AI](https://mistral.ai) — Made in Europe 🇪🇺**
+**Ein lokales Werkzeug. Gebaut von [DerRuhige](https://github.com/DerRuhige) mit Unterstützung von [Mistral AI](https://mistral.ai) – Made in Europe.**
 
-Freisteller entfernt den Hintergrund von Bildern per KI (U2Net) – und das **komplett im
-Browser** (WebAssembly/ONNX). Es gibt keinen Server: Deine Bilder verlassen dein Gerät nie.
+Freisteller entfernt den Hintergrund von Bildern mit dem U2Net-Modell (ISNet) – und rechnet
+komplett im Browser (WebAssembly/ONNX). Es gibt keinen Server: Deine Bilder verlassen dein
+Gerät nie.
 
 ## Features
 
 - Bild per Drag & Drop oder Dateiauswahl laden
-- KI-Hintergrundentfernung direkt im Browser – Modell (schnell/Qualität) und Recheneinheit (GPU/CPU) wählbar
+- Drei Modellgrößen wählbar: klein (44 MB), mittel (88 MB), groß (176 MB)
+- Recheneinheit wählbar: WebGPU (beschleunigt) oder CPU (läuft überall)
 - Vorher/Nachher-Vorschau mit Transparenz-Schachbrett
-- Live-Anpassungen am Ergebnis: Hintergrundfarbe (inkl. Farbwähler), Zielgröße, Dateiformat (PNG/WebP/JPEG) und Qualität
-- Größenanzeige und Dateigröße vor dem Download
-- Kein Upload, keine Registrierung, keine Cookies, kostenlos
+- Live-Anpassungen am Ergebnis ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, Dateiformat (PNG/WebP/JPEG), Qualität
+- Größen- und Dateigrößenanzeige vor dem Download
+- Kein Upload, keine Cookies, kein Tracking, kein Konto, kostenlos
 
 ## Lokal starten
 
@@ -26,9 +28,8 @@ npx serve dist
 
 Danach http://localhost:3000 im Browser öffnen.
 
-> Beim ersten Einsatz lädt der Browser das KI-Modell einmalig aus dem Netz (~45 MB beim
-> schnellen, ~90 MB beim Qualitäts-Modell) und speichert es im Cache. Danach funktioniert
-> die App auch offline.
+> Beim ersten Einsatz lädt der Browser das gewählte Modell einmalig (44–176 MB) und
+> speichert es im Cache. Danach funktioniert die App auch offline.
 
 ## Netlify (kostenlos) hosten
 
@@ -45,14 +46,14 @@ Danach http://localhost:3000 im Browser öffnen.
 ```
 public/index.html   – Oberfläche (Landingpage + Werkzeug)
 src/main.js         – Logik: Upload, KI-Aufruf, Live-Anpassung, Export
-src/style.css       – Design (Fraunces + Inter, helle Papier-Optik)
+src/style.css       – Design (Space Grotesk + IBM Plex Mono, Werkzeug-Optik)
 build.mjs           – esbuild-Bundle nach dist/
 netlify.toml        – Netlify-Build-Konfiguration
 ```
 
 ## Technik
 
-- [`@imgly/background-removal`](https://www.npmjs.com/package/@imgly/background-removal) (U2Net via ONNX Runtime Web)
+- [`@imgly/background-removal`](https://www.npmjs.com/package/@imgly/background-removal): ISNet-Modelle (`isnet_quint8` 44 MB, `isnet_fp16` 88 MB, `isnet` 176 MB) via ONNX Runtime Web
 - WASM + Modell werden zur Laufzeit vom offiziellen CDN geladen und vom Browser gecacht
 - Optional WebGPU-Beschleunigung, Fallback auf CPU
 - Bundling mit esbuild, kein Framework

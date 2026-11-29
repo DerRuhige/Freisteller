@@ -32,16 +32,6 @@ Danach http://localhost:3000 im Browser öffnen.
 > Beim ersten Einsatz lädt der Browser das gewählte Modell einmalig (44–176 MB) und
 > speichert es im Cache. Danach funktioniert die App auch offline.
 
-## Netlify (kostenlos) hosten
-
-**Variante A – per Git (empfohlen, automatische Updates):**
-1. Dieses Repo auf [netlify.com](https://app.netlify.com) importieren („Add new site → Import an existing project“)
-2. Als Build-Befehl `npm run build` und als Veröffentlichungsordner `dist` angeben
-
-**Variante B – ohne Git (Drag & Drop):**
-1. Lokal `npm run build` ausführen
-2. Auf [app.netlify.com/drop](https://app.netlify.com/drop) den Ordner `dist/` hineinziehen
-
 ## Projektstruktur
 
 ```
@@ -49,7 +39,6 @@ public/index.html   – Oberfläche (Landingpage + Werkzeug)
 src/main.js         – Logik: Upload, KI-Aufruf, Live-Anpassung, Export
 src/style.css       – Design (Space Grotesk + IBM Plex Mono, Werkzeug-Optik)
 build.mjs           – esbuild-Bundle nach dist/
-netlify.toml        – Netlify-Build-Konfiguration
 ```
 
 ## Technik

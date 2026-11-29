@@ -48,7 +48,7 @@ const resetBtn = $('reset-btn');
 const COLORS = { remove: '#ff3b30', keep: '#2fbf5f' };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-sheetDate.textContent = new Date().toLocaleDateString('de-DE');
+if (sheetDate) sheetDate.textContent = new Date().toLocaleDateString('de-DE');
 const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
 const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };
 
@@ -215,7 +215,14 @@ function updateSwatchActive() {
 function updateOverlayVisibility() {
   const active = cutoutReady && maskMode() !== 'off';
   maskOverlay.hidden = !active;
-  resultFrame.classList.toggle('paintable', maskMode() !== 'off');
+  resultFrame.classList.toggle('paintable', active);
+  resultFrame.classList.toggle('painting', active);
+  if (active) {
+    if (!resultOriginal.getAttribute('src')) resultOriginal.src = originalUrl;
+    resultOriginal.hidden = false;
+  } else if (fallen) {
+    resultOriginal.hidden = true;
+  }
 }
 
 function initMasks(width, height) {
@@ -301,7 +308,7 @@ function drawOverlay() {
   maskOverlay.height = height;
   const ctx = maskOverlay.getContext('2d');
   ctx.clearRect(0, 0, width, height);
-  ctx.globalAlpha = 0.5;
+  ctx.globalAlpha = 0.55;
   if (removeDirty) ctx.drawImage(removeMask, 0, 0, width, height);
   if (restoreDirty) ctx.drawImage(restoreMask, 0, 0, width, height);
   ctx.globalAlpha = 1;
@@ -488,8 +495,9 @@ function playFall() {
   setTimeout(() => {
     resultFrame.classList.add('fall');
     setTimeout(() => {
-      resultOriginal.hidden = true;
+      fallen = true;
       resultFrame.classList.remove('cut', 'fall');
+      updateOverlayVisibility();
     }, 800);
   }, 650);
 }

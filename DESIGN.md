@@ -9,7 +9,7 @@
 **Verbotener Default (was wir NICHT bauen):** Ein dunkles SaaS-Hero mit Gradient-Blob, drei Feature-Karten mit Icons, Nummern-Kapiteln (01/02/03), ↗-Pfeilen, Schachbrett-Transparenz-Muster und Space Grotesk. Kein „Alles-ist-Karte"-Layout, keine Glow-Effekte, kein zentrierter Call-to-Action mit runden Buttons.
 
 **Prinzipien:**
-1. Die Matte ist der Transparenz-Indikator: Wo das Bild den Hintergrund verloren hat, sieht man die grüne Schneidematte durch das Loch – kein Schachbrett.
+1. Die Matte ist der Transparenz-Indikator – nur innerhalb der Bildgrenzen: Wo das Bild den Hintergrund verloren hat, sieht man die grüne Schneidematte durch das Loch; außen bleibt Papier, damit klar ist, wo das Bild endet. Kein Schachbrett.
 2. Ein Werkzeug pro Bogen: Jede Sektion ist ein Bogen (Papierschnitt) mit Beschnittmarken; Linien gehören nur in den Titelblock und die Schnittlinie.
 3. Alles hat Zahlen wie in einer technischen Zeichnung: Modellgrößen, Blattnummer, Datum, Maße – tabellarisch, präzise, ohne Marketing-Glanzeffekte.
 
@@ -46,7 +46,7 @@ Kontrast geprüft: Fließtext auf Bogen ≥ 4.5:1, UI-Elemente ≥ 3:1.
 
 ## Layout
 
-- Containerform: Bogen (Papiersektion) auf der Matte; der Titelblock sitzt nur unten als Fuß der technischen Zeichnung (Blatt, Maßstab, Datum). Oben steht nur eine schmale Kopfzeile mit Marke und Navigation.
+- Containerform: Bogen (Papiersektion) auf der Matte; im Fuß sitzt ein schmaler Titelblock (Marke, Credit, Quellcode) – ohne Blatt/Maßstab/Datum. Oben steht nur eine schmale Kopfzeile mit Marke und Navigation.
 - Spannungen: Der Titelblock läuft über die volle Bogendicke; die Schnittlinie durchbricht den Bogenrahmen (überragt ihn leicht); die Fall-Ebene des Originals verlässt den Rahmen nach unten.
 - Rhythmus: eng innerhalb der Sektionen (8/12/16 px), große Abstände zwischen den Bögen (64–96 px Matte sichtbar).
 
@@ -67,4 +67,4 @@ Werkstatt-Sprache: konkret, kurz, auf die Handarbeit bezogen – keine Markt-Sub
 |---|---|
 | Grüne Matte als Hintergrundfläche | Das Material selbst: Schneidematte; dient zugleich als Transparenz-Indikator |
 | Gestrichelte rote Schnittlinie | Kern des Konzepts – markiert den tatsächlichen Schnitt |
-| Titelblock mit Blatt-Nr., Datum, Maßstab | Fachsprache der technischen Zeichnung, gibt der Seite ihre Struktur |
+| Gedimmtes Grau-Original im Malmodus | Zeigt sofort, was der Pinsel wegnimmt oder zurückholt – Werkstatt-Logik statt Deko |

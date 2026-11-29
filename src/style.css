@@ -431,14 +431,11 @@ figcaption {
   display: block;
 }
 
-/* Der Freisteller liegt auf der Matte: die grüne Fläche zeigt
-   durch jede transparente Stelle – kein Schachbrett. */
+/* Der Freisteller liegt auf der Matte: die grüne Fläche zeigt nur
+   innerhalb der Bildgrenzen durch jede transparente Stelle –
+   außen bleibt Papier, damit klar ist, wo das Bild endet. */
 
 .result-frame {
-  background-color: var(--matte);
-  background-image:
-    repeating-linear-gradient(0deg, var(--raster) 0 1px, transparent 1px 24px),
-    repeating-linear-gradient(90deg, var(--raster) 0 1px, transparent 1px 24px);
   width: 100%;
 }
 
@@ -447,9 +444,16 @@ figcaption {
   display: inline-block;
   line-height: 0;
   max-width: 100%;
+  background-color: var(--matte);
+  background-image:
+    repeating-linear-gradient(0deg, var(--raster) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, var(--raster) 0 1px, transparent 1px 24px);
+  outline: 1px solid var(--linie);
 }
 
 #result-img {
+  position: relative;
+  z-index: 1;
   max-width: 100%;
   max-height: 60vh;
 }
@@ -461,7 +465,6 @@ figcaption {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  z-index: 1;
   transform-origin: top center;
   transition: transform .75s cubic-bezier(.3, .7, .4, 1), opacity .75s;
 }
@@ -469,6 +472,15 @@ figcaption {
 .result-frame.fall #result-original {
   transform: translateY(135%) rotate(9deg);
   opacity: 0;
+}
+
+/* Im Malmodus liegt das Original gedimmt unter dem Freisteller:
+   Weggemalte Stellen geben den Blick darauf frei. */
+
+.result-frame.painting #result-original {
+  z-index: 0;
+  opacity: .5;
+  filter: grayscale(1);
 }
 
 .result-frame.cut .result-wrap::after {
@@ -500,7 +512,8 @@ figcaption {
 #result-placeholder {
   padding: 32px 16px;
   text-align: center;
-  color: var(--bogen);
+  color: var(--grafit);
+  opacity: .7;
   font-size: 15px;
   max-width: 34ch;
 }
@@ -586,37 +599,33 @@ fieldset:disabled { opacity: .5; }
 
 .bg-modes {
   display: flex;
-  gap: 8px;
+  gap: 18px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
-.radio-chip { position: relative; }
+.radio-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
 
 .radio-chip input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--grafit);
   cursor: pointer;
 }
 
 .radio-chip span {
-  display: inline-block;
-  padding: 6px 12px;
-  border: 1.5px solid var(--grafit);
-  border-radius: 2px;
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--markierung);
+  font-size: 15px;
+  font-weight: 400;
 }
 
 .radio-chip input:checked + span {
-  background: var(--grafit);
-  color: var(--bogen);
-}
-
-.radio-chip input:focus-visible + span {
-  outline: 2px solid var(--schnitt);
-  outline-offset: 2px;
+  font-weight: 600;
 }
 
 .swatch-row {
@@ -776,6 +785,7 @@ fieldset:disabled { opacity: .5; }
   html { scroll-behavior: auto; }
   #result-original { transition: none; }
   .result-frame.cut .result-wrap::after { animation: none; }
+  .result-frame.painting #result-original { opacity: .5; }
   #progress-bar,
   #progress-scissors { transition: none; }
 }

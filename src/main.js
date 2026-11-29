@@ -75,6 +75,9 @@ let stroke = null;
 let lastPaint = null;
 let overlayRaf = null;
 let fallen = false;
+let renderBusy = false;
+let renderQueued = false;
+let lastLiveRender = 0;
 
 dropZone.addEventListener('click', () => {
   if (!processing) fileInput.click();
@@ -266,6 +269,12 @@ function paintAt(e) {
   else restoreDirty = true;
 
   scheduleOverlayDraw();
+
+  const now = performance.now();
+  if (now - lastLiveRender > 250) {
+    lastLiveRender = now;
+    render();
+  }
 }
 
 function linePoints(from, to, step) {
@@ -359,6 +368,23 @@ function scheduleRender() {
 
 async function render() {
   if (!cutoutReady) return;
+  if (renderBusy) {
+    renderQueued = true;
+    return;
+  }
+  renderBusy = true;
+  try {
+    await renderNow();
+  } finally {
+    renderBusy = false;
+    if (renderQueued) {
+      renderQueued = false;
+      render();
+    }
+  }
+}
+
+async function renderNow() {
   const format = formatSelect.value;
   const fillBackground = bgMode() === 'color' || format === 'jpeg';
 

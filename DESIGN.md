@@ -9,13 +9,13 @@
 **Verbotener Default (was wir NICHT bauen):** Ein dunkles SaaS-Hero mit Gradient-Blob, drei Feature-Karten mit Icons, Nummern-Kapiteln (01/02/03), ↗-Pfeilen, Schachbrett-Transparenz-Muster und Space Grotesk. Kein „Alles-ist-Karte"-Layout, keine Glow-Effekte, kein zentrierter Call-to-Action mit runden Buttons.
 
 **Prinzipien:**
-1. Die Matte ist der Transparenz-Indikator – nur innerhalb der Bildgrenzen: Wo das Bild den Hintergrund verloren hat, sieht man die grüne Schneidematte durch das Loch; außen bleibt Papier, damit klar ist, wo das Bild endet. Kein Schachbrett.
+1. Transparenz wird innerhalb der Bildgrenzen als Schachbrettmuster gezeigt (das universelle Zeichen für „durchsichtig“); die grüne Schneidematte bleibt das Material der Seite (Hintergrund), nicht der Vorschau.
 2. Ein Werkzeug pro Bogen: Jede Sektion ist ein Bogen (Papierschnitt) mit Beschnittmarken; Linien gehören nur in den Titelblock und die Schnittlinie.
 3. Alles hat Zahlen wie in einer technischen Zeichnung: Modellgrößen, Blattnummer, Datum, Maße – tabellarisch, präzise, ohne Marketing-Glanzeffekte.
 
 ## Signatur-Moment
 
-Nach dem KI-Lauf zeichnet sich eine gestrichelte Schnittlinie um das Motiv (~0,5 s), dann kippt die Original-Ebene nach unten aus dem Rahmen und legt sich wie ein ausgeschnittenes Blatt an den Bogen – der Freisteller bleibt auf der Matte liegen.
+Nach dem KI-Lauf zeichnet sich eine gestrichelte Schnittlinie um das Motiv (~0,5 s), dann kippt die Original-Ebene nach unten aus dem Rahmen und legt sich wie ein ausgeschnittenes Blatt an den Bogen – der Freisteller bleibt auf dem Bogen liegen.
 
 ## Farbe (nach Material und Rolle)
 
@@ -67,4 +67,5 @@ Werkstatt-Sprache: konkret, kurz, auf die Handarbeit bezogen – keine Markt-Sub
 |---|---|
 | Grüne Matte als Hintergrundfläche | Das Material selbst: Schneidematte; dient zugleich als Transparenz-Indikator |
 | Gestrichelte rote Schnittlinie | Kern des Konzepts – markiert den tatsächlichen Schnitt |
+| Schachbrettmuster im Ergebnisrahmen | Universelles Zeichen für Transparenz – die Vorschau soll zeigen, wie die exportierte Datei aussieht |
 | Gedimmtes Grau-Original im Malmodus | Zeigt sofort, was der Pinsel wegnimmt oder zurückholt – Werkstatt-Logik statt Deko |

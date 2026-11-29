@@ -431,9 +431,8 @@ figcaption {
   display: block;
 }
 
-/* Der Freisteller liegt auf der Matte: die grüne Fläche zeigt nur
-   innerhalb der Bildgrenzen durch jede transparente Stelle –
-   außen bleibt Papier, damit klar ist, wo das Bild endet. */
+/* Transparenz zeigt sich als Schachbrett – nur innerhalb der
+   Bildgrenzen; außen bleibt Papier, damit klar ist, wo das Bild endet. */
 
 .result-frame {
   width: 100%;
@@ -444,10 +443,12 @@ figcaption {
   display: inline-block;
   line-height: 0;
   max-width: 100%;
-  background-color: var(--matte);
+  background-color: #f6f5f2;
   background-image:
-    repeating-linear-gradient(0deg, var(--raster) 0 1px, transparent 1px 24px),
-    repeating-linear-gradient(90deg, var(--raster) 0 1px, transparent 1px 24px);
+    linear-gradient(45deg, rgba(36, 36, 30, .09) 25%, transparent 25%, transparent 75%, rgba(36, 36, 30, .09) 75%),
+    linear-gradient(45deg, rgba(36, 36, 30, .09) 25%, transparent 25%, transparent 75%, rgba(36, 36, 30, .09) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
   outline: 1px solid var(--linie);
 }
 

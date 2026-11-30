@@ -176,6 +176,7 @@ maskOverlay.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   maskOverlay.setPointerCapture(e.pointerId);
   painting = true;
+  updateOverlayVisibility();
   pushUndo();
   stroke = maskMode();
   lastPaint = null;
@@ -192,6 +193,8 @@ const stopPainting = () => {
   painting = false;
   stroke = null;
   lastPaint = null;
+  drawOverlay();
+  updateOverlayVisibility();
   render();
 };
 
@@ -220,10 +223,10 @@ function updateOverlayVisibility() {
   const active = cutoutReady && maskMode() !== 'off';
   maskOverlay.hidden = !active;
   resultFrame.classList.toggle('paintable', active);
-  resultFrame.classList.toggle('painting', active);
+  resultFrame.classList.toggle('painting', active && painting);
   if (active) {
     if (!resultOriginal.getAttribute('src')) resultOriginal.src = originalUrl;
-    resultOriginal.hidden = false;
+    resultOriginal.hidden = !(active && painting);
   } else if (fallen) {
     resultOriginal.hidden = true;
   }
@@ -351,6 +354,7 @@ function drawOverlay() {
   maskOverlay.height = height;
   const ctx = maskOverlay.getContext('2d');
   ctx.clearRect(0, 0, width, height);
+  if (!painting) return;
   ctx.globalAlpha = 0.55;
   if (removeDirty) ctx.drawImage(removeMask, 0, 0, width, height);
   if (restoreDirty) ctx.drawImage(restoreMask, 0, 0, width, height);

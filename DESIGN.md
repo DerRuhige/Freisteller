@@ -59,7 +59,7 @@ Kontrast geprüft: Fließtext auf Bogen ≥ 4.5:1, UI-Elemente ≥ 3:1.
 
 ## Copy-Stimme
 
-Werkstatt-Sprache: konkret, kurz, auf die Handarbeit bezogen – keine Markt-Substantive. Beispiele: „Bild einlegen", „Schere läuft", „Hintergrund fällt". Nie verwendet: „nahtlos", „schön", „freischalten", „starten", „loslegen", „Leistungen". Keine Emojis, keine ↗-Pfeile (Links tragen Namen, keine Pfeile), keine Nummern-Kapitel (01/02/03) – eine nummerierte Arbeitsanweisung im Werkstatt-Format („1.", „2.", „3.") ist erlaubt.
+Sachlich, kurz, werkzeugnah – keine theatralischen Metaphern und keine Markt-Substantive. Beispiele: „Bild einlegen“, „Freistellen“, „Datei speichern“. Nie verwendet: „nahtlos“, „schön“, „freischalten“, „starten“, „loslegen“, „Leistungen“, „die Schere läuft“, „der Hintergrund fällt“. Keine Emojis, keine ↗-Pfeile (Links tragen Namen, keine Pfeile), keine Nummern-Kapitel (01/02/03) – eine nummerierte Arbeitsanweisung („1.“, „2.“, „3.“) ist erlaubt.
 
 ## Ausnahmen (bewusste „Tells", die wir behalten)
 

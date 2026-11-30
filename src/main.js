@@ -33,6 +33,7 @@ const sizeSelect = $('size-select');
 const outputMeta = $('output-meta');
 
 const maskOverlay = $('mask-overlay');
+const resultCanvas = $('result-canvas');
 const resultOriginal = $('result-original');
 const scissorsEl = $('progress-scissors');
 const sheetDate = $('sheet-date');
@@ -77,7 +78,7 @@ let overlayRaf = null;
 let fallen = false;
 let renderBusy = false;
 let renderQueued = false;
-let lastLiveRender = 0;
+let liveRaf = null;
 
 dropZone.addEventListener('click', () => {
   if (!processing) fileInput.click();
@@ -269,12 +270,45 @@ function paintAt(e) {
   else restoreDirty = true;
 
   scheduleOverlayDraw();
+  scheduleLive();
+}
 
-  const now = performance.now();
-  if (now - lastLiveRender > 250) {
-    lastLiveRender = now;
-    render();
+function scheduleLive() {
+  if (liveRaf) return;
+  liveRaf = requestAnimationFrame(() => {
+    liveRaf = null;
+    drawLive();
+  });
+}
+
+function drawLive() {
+  if (!cutoutReady || resultImg.hidden) return;
+  const width = resultImg.clientWidth;
+  const height = resultImg.clientHeight;
+  if (!width || !height) return;
+  resultCanvas.width = width;
+  resultCanvas.height = height;
+  const ctx = resultCanvas.getContext('2d');
+  const fill = bgMode() === 'color' || formatSelect.value === 'jpeg';
+  if (fill) {
+    ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
+    ctx.fillRect(0, 0, width, height);
   }
+  ctx.drawImage(cutoutImage, 0, 0, width, height);
+  if (removeDirty) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(removeMask, 0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (restoreDirty) {
+    const kept = makeCanvas(width, height);
+    const kctx = kept.getContext('2d');
+    kctx.drawImage(originalImg, 0, 0, width, height);
+    kctx.globalCompositeOperation = 'destination-in';
+    kctx.drawImage(restoreMask, 0, 0, width, height);
+    ctx.drawImage(kept, 0, 0);
+  }
+  resultCanvas.hidden = false;
 }
 
 function linePoints(from, to, step) {
@@ -429,6 +463,7 @@ async function renderNow() {
   if (renderUrl) URL.revokeObjectURL(renderUrl);
   renderUrl = URL.createObjectURL(exportBlob);
   resultImg.src = renderUrl;
+  resultCanvas.hidden = true;
 
   const sizeKb = exportBlob.size > 1024 * 1024
     ? `${(exportBlob.size / (1024 * 1024)).toFixed(1)} MB`
@@ -458,6 +493,7 @@ async function processFile(file) {
 
   resultImg.hidden = true;
   resultImg.removeAttribute('src');
+  resultCanvas.hidden = true;
   resultOriginal.hidden = true;
   resultFrame.classList.remove('cut', 'fall');
   fallen = false;
@@ -542,6 +578,7 @@ function reset() {
   renderUrl = null;
   exportBlob = null;
   cutoutReady = false;
+  resultCanvas.hidden = true;
   removeMask = null;
   restoreMask = null;
   removeDirty = false;

@@ -459,6 +459,16 @@ figcaption {
   max-height: 60vh;
 }
 
+/* Live-Vorschau während des Pinselns: liegt exakt über dem Bild,
+   wird pro Frame neu gezeichnet, ohne PNG-Kodierung. */
+
+#result-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
 #result-original {
   position: absolute;
   inset: 0;

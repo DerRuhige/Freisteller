@@ -26,7 +26,7 @@
   <main>
 
     <section class="bogen hero">
-      <h1>Bild einlegen.<br />Hintergrund fällt.</h1>
+      <h1>Hintergrund entfernen, ohne Upload.</h1>
       <p class="lede">
         Freisteller schneidet das Motiv aus deinem Bild – das ISNet-Modell rechnet per
         WebAssembly direkt in deinem Browser. Kein Server sieht dein Bild; nach dem
@@ -81,11 +81,12 @@
             <div class="image-frame result-frame" id="result-frame">
               <div class="result-wrap" id="result-wrap">
                 <img id="result-img" alt="Bild ohne Hintergrund" hidden />
+                <canvas id="result-canvas" hidden></canvas>
                 <img id="result-original" alt="" aria-hidden="true" hidden />
                 <canvas id="mask-overlay" hidden></canvas>
               </div>
               <div id="result-placeholder">
-                <p id="placeholder-text">Schere läuft – dein Bild bleibt dabei auf diesem Gerät.</p>
+                <p id="placeholder-text">Modell wird geladen – dein Bild bleibt auf diesem Gerät.</p>
               </div>
             </div>
           </figure>
@@ -100,7 +101,7 @@
                 <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
               </svg>
             </div>
-            <div id="progress-label">Schere läuft …</div>
+            <div id="progress-label">Wird geladen …</div>
           </div>
         </div>
 
@@ -196,11 +197,11 @@
           <p>JPG, PNG oder WebP per Drag &amp; Drop oder Dateiauswahl. Die Datei wird nur in den Browserspeicher gelesen – nicht gesendet.</p>
         </li>
         <li>
-          <h3>Schere läuft</h3>
+          <h3>Freistellen</h3>
           <p>ISNet berechnet die Alpha-Maske und trennt Motiv von Hintergrund. Beim ersten Lauf wird das gewählte Modell geladen (44–176 MB), danach kommt es aus dem Browser-Cache.</p>
         </li>
         <li>
-          <h3>Nacharbeiten, speichern</h3>
+          <h3>Anpassen, speichern</h3>
           <p>Einzelne Stellen mit dem Pinsel weg- oder zurückmalen. Hintergrundfarbe, Größe, Format und Qualität ändern sich live – ohne erneuten Modelllauf. Dann als Datei speichern.</p>
         </li>
       </ol>

@@ -327,6 +327,11 @@ select {
   width: 100%;
 }
 
+select:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 input[type="range"] {
   width: 100%;
   accent-color: var(--schnitt);
@@ -518,6 +523,16 @@ figcaption {
   z-index: 3;
   cursor: crosshair;
   touch-action: none;
+}
+
+#brush-cursor {
+  position: absolute;
+  z-index: 2;
+  border: 1.5px solid #fff;
+  outline: 1.5px solid rgba(36, 36, 30, .55);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
 }
 
 #result-placeholder {

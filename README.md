@@ -8,7 +8,8 @@ Gerät nie.
 
 ## Features
 
-- Bild per Drag & Drop oder Dateiauswahl laden
+- Bild per Drag & Drop (auf der ganzen Seite), Dateiauswahl oder Einfügen mit Strg+V laden
+- Pinselring zeigt die Pinselgröße am Cursor, Strg+Z macht Pinselstriche rückgängig
 - Drei Modellgrößen wählbar: klein (44 MB), mittel (88 MB), groß (176 MB)
 - Recheneinheit wählbar: WebGPU (beschleunigt) oder CPU (läuft überall)
 - Vorher/Nachher-Vorschau – Transparenz wird als Schachbrettmuster innerhalb der Bildgrenzen gezeigt, wie in der exportierten Datei

@@ -33,9 +33,9 @@
         ersten Modell-Lauf läuft alles offline.
       </p>
 
-      <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
+      <div id="drop-zone" role="button" tabindex="0" aria-label="Bild auswählen, hierher ziehen oder mit Strg+V einfügen">
         <strong>Bild hierher ziehen oder klicken</strong>
-        <span>JPG, PNG oder WebP – die Datei bleibt in diesem Browser</span>
+        <span>JPG, PNG oder WebP – oder mit Strg+V einfügen; die Datei bleibt in diesem Browser</span>
         <input type="file" id="file-input" accept="image/*" hidden />
       </div>
 
@@ -61,7 +61,7 @@
         <p class="settings-note">Das Modell wird einmal geladen und vom Browser gespeichert – danach funktioniert Freisteller auch offline.</p>
       </div>
 
-      <div id="error-box" hidden></div>
+      <div id="error-box" role="alert" hidden></div>
     </section>
 
     <section class="bogen workspace" id="workspace" hidden>
@@ -83,6 +83,7 @@
                 <img id="result-img" alt="Bild ohne Hintergrund" hidden />
                 <canvas id="result-canvas" hidden></canvas>
                 <img id="result-original" alt="" aria-hidden="true" hidden />
+                <div id="brush-cursor" hidden></div>
                 <canvas id="mask-overlay" hidden></canvas>
               </div>
               <div id="result-placeholder">
@@ -101,7 +102,7 @@
                 <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
               </svg>
             </div>
-            <div id="progress-label">Wird geladen …</div>
+            <div id="progress-label" aria-live="polite">Wird geladen …</div>
           </div>
         </div>
 

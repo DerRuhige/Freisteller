@@ -33,6 +33,7 @@ const sizeSelect = $('size-select');
 const outputMeta = $('output-meta');
 
 const maskOverlay = $('mask-overlay');
+const brushCursor = $('brush-cursor');
 const resultCanvas = $('result-canvas');
 const resultOriginal = $('result-original');
 const scissorsEl = $('progress-scissors');
@@ -111,6 +112,38 @@ dropZone.addEventListener('drop', (e) => {
   if (file && !processing) processFile(file);
 });
 
+window.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropZone.classList.add('dragging');
+});
+
+window.addEventListener('dragleave', (e) => {
+  if (!e.relatedTarget) dropZone.classList.remove('dragging');
+});
+
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragging');
+  const file = e.dataTransfer?.files?.[0];
+  if (file && !processing) processFile(file);
+});
+
+window.addEventListener('paste', (e) => {
+  if (processing) return;
+  const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+  if (item) {
+    const file = item.getAsFile();
+    if (file) processFile(file);
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && cutoutReady && !processing) {
+    e.preventDefault();
+    undoMask();
+  }
+});
+
 resetBtn.addEventListener('click', reset);
 
 downloadBtn.addEventListener('click', () => {
@@ -161,6 +194,10 @@ sizeSelect.addEventListener('change', scheduleRender);
 
 brushSize.addEventListener('input', () => {
   brushSizeValue.textContent = `${brushSize.value} px`;
+  if (!brushCursor.hidden) {
+    brushCursor.style.width = `${brushSize.value}px`;
+    brushCursor.style.height = `${brushSize.value}px`;
+  }
 });
 
 maskModeRadios.forEach((radio) => {
@@ -177,15 +214,24 @@ maskOverlay.addEventListener('pointerdown', (e) => {
   maskOverlay.setPointerCapture(e.pointerId);
   painting = true;
   updateOverlayVisibility();
-  pushUndo();
   stroke = maskMode();
+  const targetMask = stroke === 'remove' ? removeMask : restoreMask;
+  pushUndo({
+    target: stroke,
+    data: targetMask.getContext('2d').getImageData(0, 0, targetMask.width, targetMask.height),
+  });
   lastPaint = null;
   paintAt(e);
 });
 
 maskOverlay.addEventListener('pointermove', (e) => {
+  updateBrushCursor(e);
   if (!painting) return;
   paintAt(e);
+});
+
+maskOverlay.addEventListener('pointerleave', () => {
+  brushCursor.hidden = true;
 });
 
 const stopPainting = () => {
@@ -222,6 +268,7 @@ function updateSwatchActive() {
 function updateOverlayVisibility() {
   const active = cutoutReady && maskMode() !== 'off';
   maskOverlay.hidden = !active;
+  if (!active) brushCursor.hidden = true;
   resultFrame.classList.toggle('paintable', active);
   resultFrame.classList.toggle('painting', active && painting);
   if (active) {
@@ -230,6 +277,20 @@ function updateOverlayVisibility() {
   } else if (fallen) {
     resultOriginal.hidden = true;
   }
+}
+
+function updateBrushCursor(e) {
+  if (maskMode() === 'off' || !cutoutReady || processing) {
+    brushCursor.hidden = true;
+    return;
+  }
+  const rect = resultImg.getBoundingClientRect();
+  const size = Number(brushSize.value);
+  brushCursor.hidden = false;
+  brushCursor.style.width = `${size}px`;
+  brushCursor.style.height = `${size}px`;
+  brushCursor.style.left = `${e.clientX - rect.left}px`;
+  brushCursor.style.top = `${e.clientY - rect.top}px`;
 }
 
 function initMasks(width, height) {
@@ -361,21 +422,23 @@ function drawOverlay() {
   ctx.globalAlpha = 1;
 }
 
-function pushUndo() {
-  const snapshot = {
-    remove: removeMask.getContext('2d').getImageData(0, 0, removeMask.width, removeMask.height),
-    restore: restoreMask.getContext('2d').getImageData(0, 0, restoreMask.width, restoreMask.height),
-  };
-  undoStack.push(snapshot);
+function pushUndo(entry) {
+  undoStack.push(entry);
   if (undoStack.length > 5) undoStack.shift();
   undoBtn.disabled = false;
 }
 
 function undoMask() {
-  const snapshot = undoStack.pop();
-  if (!snapshot) return;
-  restoreSnapshot(removeMask, snapshot.remove);
-  restoreSnapshot(restoreMask, snapshot.restore);
+  const snap = undoStack.pop();
+  if (!snap) return;
+  if (snap.target === 'keep') {
+    restoreSnapshot(restoreMask, snap.data);
+  } else if (snap.target === 'remove') {
+    restoreSnapshot(removeMask, snap.data);
+  } else {
+    restoreSnapshot(removeMask, snap.remove);
+    restoreSnapshot(restoreMask, snap.restore);
+  }
   undoBtn.disabled = undoStack.length === 0;
   render();
 }
@@ -388,7 +451,11 @@ function restoreSnapshot(canvas, data) {
 
 function clearMasks() {
   if (!removeMask) return;
-  pushUndo();
+  pushUndo({
+    target: 'both',
+    remove: removeMask.getContext('2d').getImageData(0, 0, removeMask.width, removeMask.height),
+    restore: restoreMask.getContext('2d').getImageData(0, 0, restoreMask.width, restoreMask.height),
+  });
   for (const canvas of [removeMask, restoreMask]) {
     canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
   }
@@ -499,10 +566,13 @@ async function processFile(file) {
   resultImg.removeAttribute('src');
   resultCanvas.hidden = true;
   resultOriginal.hidden = true;
+  brushCursor.hidden = true;
   resultFrame.classList.remove('cut', 'fall');
   fallen = false;
   resultPlaceholder.hidden = false;
   adjustFieldset.disabled = true;
+  modelSelect.disabled = true;
+  deviceSelect.disabled = true;
   downloadBtn.disabled = true;
   progressSection.hidden = false;
   setProgress(0, 'KI-Modell wird geladen …');
@@ -545,9 +615,14 @@ async function processFile(file) {
     playFall();
   } catch (error) {
     console.error(error);
+    progressSection.hidden = true;
+    resultPlaceholder.hidden = true;
     showError(`Freistellen fehlgeschlagen: ${error.message}. Beim ersten Einsatz muss das Modell (~44–176 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.`);
+    errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } finally {
     processing = false;
+    modelSelect.disabled = false;
+    deviceSelect.disabled = false;
   }
 }
 
@@ -572,6 +647,7 @@ function reset() {
   if (processing) return;
   fallen = false;
   resultOriginal.hidden = true;
+  brushCursor.hidden = true;
   resultFrame.classList.remove('cut', 'fall');
   if (originalUrl) URL.revokeObjectURL(originalUrl);
   if (rawCutoutUrl) URL.revokeObjectURL(rawCutoutUrl);

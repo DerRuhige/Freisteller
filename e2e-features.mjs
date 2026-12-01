@@ -64,17 +64,17 @@ await page.mouse.move(img.x + img.width / 2, img.y + img.height / 2);
 await page.mouse.down();
 await page.mouse.move(img.x + img.width / 2 + 40, img.y + img.height / 2, { steps: 5 });
 await page.mouse.up();
-await page.waitForTimeout(600);
+await page.waitForFunction((base) => document.getElementById('output-meta').textContent.trim() !== base, baseSize, { timeout: 10000 }).catch(() => {});
 const afterPaint = (await page.textContent('#output-meta')).trim();
 check('Strich ändert Ergebnis', afterPaint !== baseSize, `${baseSize} -> ${afterPaint}`);
 
 await page.keyboard.press('Control+z');
-await page.waitForTimeout(400);
+await page.waitForFunction((base) => document.getElementById('output-meta').textContent.trim() === base, baseSize, { timeout: 10000 }).catch(() => {});
 const afterUndo = (await page.textContent('#output-meta')).trim();
 check('Strg+Z', afterUndo === baseSize, `${afterUndo}`);
 
 await page.keyboard.press('Control+Shift+z');
-await page.waitForTimeout(400);
+await page.waitForFunction((painted) => document.getElementById('output-meta').textContent.trim() === painted, afterPaint, { timeout: 10000 }).catch(() => {});
 const afterRedo = (await page.textContent('#output-meta')).trim();
 check('Strg+Shift+Z (Vor)', afterRedo === afterPaint, `${afterRedo}`);
 check('Vor-Button aktiv', await page.evaluate(() => !document.getElementById('redo-btn').disabled) === false);

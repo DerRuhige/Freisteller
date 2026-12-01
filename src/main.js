@@ -573,6 +573,7 @@ function drawOverlay() {
   ctx.globalAlpha = 1;
 }
 
+
 function pushUndo(entry, clearRedo = true) {
   undoStack.push(entry);
   if (undoStack.length > 5) undoStack.shift();
@@ -664,6 +665,9 @@ async function render() {
   renderBusy = true;
   try {
     await renderNow();
+  } catch (error) {
+    renderQueued = false;
+    throw error;
   } finally {
     renderBusy = false;
     if (renderQueued) {
@@ -713,7 +717,16 @@ async function renderNow() {
   ctx.drawImage(eff, 0, 0);
 
   const quality = format === 'png' ? undefined : Number(qualityRange.value);
-  exportBlob = await new Promise((resolve) => canvas.toBlob(resolve, MIME[format], quality));
+  exportBlob = await encodeCanvas(canvas, MIME[format], quality);
+  if (!exportBlob) {
+    // Ein zweiter Versuch nach einem Tick – ein einmalig klemmender
+    // Codec-Aufruf soll den Render nicht dauerhaft blockieren.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    exportBlob = await encodeCanvas(canvas, MIME[format], quality);
+  }
+  if (!exportBlob) {
+    throw new Error('Bildkodierung fehlgeschlagen – bitte noch einmal anpassen oder speichern.');
+  }
 
   if (renderUrl) URL.revokeObjectURL(renderUrl);
   renderUrl = URL.createObjectURL(exportBlob);
@@ -869,6 +882,19 @@ batchResetBtn.addEventListener('click', () => {
   fileInput.value = '';
 });
 
+
+/* PNG/WebP/JPEG-Kodierung mit Zeitlimit: toBlob kann unter Last hängen –
+   dann brechen wir ab und rendern später erneut, statt ewig zu warten. */
+function encodeCanvas(canvas, mime, quality) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 4000);
+    canvas.toBlob((blob) => {
+      clearTimeout(timer);
+      resolve(blob);
+    }, mime, quality);
+  });
+}
+
 async function processFile(file) {
   if (batchRunning) return;
   if (!file.type.startsWith('image/')) {
@@ -945,7 +971,11 @@ async function processFile(file) {
     console.error(error);
     progressSection.hidden = true;
     resultPlaceholder.hidden = true;
-    showError(`Freistellen fehlgeschlagen: ${error.message}. Beim ersten Einsatz muss das Modell (~44–176 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.`);
+    const transient = /load failed|failed to fetch|networkerror|respondwith/i.test(error.message);
+    const hint = transient
+      ? 'Das sieht nach einer kurzzeitigen Verbindungsstörung aus – versuche es einfach noch einmal. Hilft das nicht, lade die Seite neu (Strg+Shift+R) und prüfe deine Verbindung.'
+      : 'Beim ersten Einsatz muss das Modell (~44–176 MB) geladen werden – prüfe bei Problemen deine Verbindung oder wechsle auf CPU.';
+    showError(`Freistellen fehlgeschlagen: ${error.message}. ${hint}`);
     errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } finally {
     processing = false;

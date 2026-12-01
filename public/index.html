@@ -95,6 +95,13 @@
               <button type="button" class="mini-btn" id="compare-btn" aria-pressed="false">Vergleichen</button>
               <input type="range" id="compare-range" min="0" max="100" step="1" value="50" aria-label="Anteil des Originals von links" />
             </div>
+            <div class="zoom-row" id="zoom-row" hidden>
+              <span class="zoom-label">Zoom</span>
+              <button type="button" class="mini-btn" id="zoom-out" aria-label="Verkleinern">−</button>
+              <output id="zoom-value">100 %</output>
+              <button type="button" class="mini-btn" id="zoom-in" aria-label="Vergrößern">+</button>
+              <button type="button" class="mini-btn" id="zoom-reset">1:1</button>
+            </div>
           </figure>
           <div id="progress-section" hidden>
             <div class="progress-track">

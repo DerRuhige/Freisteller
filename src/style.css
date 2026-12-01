@@ -584,6 +584,34 @@ figcaption {
   color: var(--bogen);
 }
 
+/* Zoom: vergrößerter Ausschnitt scrollt im Rahmen */
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.zoom-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#zoom-value {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: center;
+}
+
+.result-frame.zoomed {
+  overflow: auto;
+  max-height: 70vh;
+}
+
 .result-frame.fall #result-original {
   transform: translateY(135%) rotate(9deg);
   opacity: 0;

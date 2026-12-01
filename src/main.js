@@ -42,6 +42,11 @@ const compareRow = $('compare-row');
 const compareBtn = $('compare-btn');
 const compareRange = $('compare-range');
 const compareImg = $('compare-img');
+const zoomRow = $('zoom-row');
+const zoomInBtn = $('zoom-in');
+const zoomOutBtn = $('zoom-out');
+const zoomResetBtn = $('zoom-reset');
+const zoomValue = $('zoom-value');
 const maskModeRadios = document.querySelectorAll('input[name="mask-mode"]');
 const brushSize = $('brush-size');
 const brushSizeValue = $('brush-size-value');
@@ -86,6 +91,7 @@ let lastPaint = null;
 let overlayRaf = null;
 let fallen = false;
 let compareActive = false;
+let zoomLevel = 1;
 let renderBusy = false;
 let renderQueued = false;
 let liveRaf = null;
@@ -341,6 +347,7 @@ compareRange.addEventListener('input', updateCompare);
 function updateOverlayVisibility() {
   const active = cutoutReady && maskMode() !== 'off';
   maskOverlay.hidden = !active;
+  zoomRow.hidden = !cutoutReady;
   if (!active) brushCursor.hidden = true;
   resultFrame.classList.toggle('paintable', active);
   resultFrame.classList.toggle('painting', active && painting);
@@ -375,13 +382,47 @@ function updateBrushCursor(e) {
     return;
   }
   const rect = resultImg.getBoundingClientRect();
+  const zoom = parseFloat(getComputedStyle(resultWrap).zoom) || 1;
   const size = Number(brushSize.value);
   brushCursor.hidden = false;
   brushCursor.style.width = `${size}px`;
   brushCursor.style.height = `${size}px`;
-  brushCursor.style.left = `${e.clientX - rect.left}px`;
-  brushCursor.style.top = `${e.clientY - rect.top}px`;
+  brushCursor.style.left = `${(e.clientX - rect.left) / zoom}px`;
+  brushCursor.style.top = `${(e.clientY - rect.top) / zoom}px`;
 }
+
+function setZoom(next, cx, cy) {
+  next = Math.min(5, Math.max(1, Math.round(next * 2) / 2));
+  if (next === zoomLevel && next !== 1) return;
+  const prev = zoomLevel;
+  zoomLevel = next;
+  resultWrap.style.zoom = zoomLevel === 1 ? '' : String(zoomLevel);
+  resultFrame.classList.toggle('zoomed', zoomLevel > 1);
+  if (cx !== undefined && zoomLevel > 1) {
+    const rect = resultFrame.getBoundingClientRect();
+    const ratio = zoomLevel / prev;
+    resultFrame.scrollLeft = (resultFrame.scrollLeft + (cx - rect.left)) * ratio - (cx - rect.left);
+    resultFrame.scrollTop = (resultFrame.scrollTop + (cy - rect.top)) * ratio - (cy - rect.top);
+  }
+  zoomValue.textContent = `${Math.round(zoomLevel * 100)} %`;
+  drawOverlay();
+  if (painting) scheduleLive();
+}
+
+zoomInBtn.addEventListener('click', () => {
+  const rect = resultFrame.getBoundingClientRect();
+  setZoom(zoomLevel + 0.5, rect.left + rect.width / 2, rect.top + rect.height / 2);
+});
+
+zoomOutBtn.addEventListener('click', () => setZoom(zoomLevel - 0.5));
+
+zoomResetBtn.addEventListener('click', () => setZoom(1));
+
+resultFrame.addEventListener('wheel', (e) => {
+  if (!cutoutReady || processing || maskMode() === 'off') return;
+  e.preventDefault();
+  setZoom(zoomLevel * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX, e.clientY);
+}, { passive: false });
 
 function initMasks(width, height) {
   removeMask = makeCanvas(width, height);
@@ -439,8 +480,9 @@ function scheduleLive() {
 
 function drawLive() {
   if (!cutoutReady || resultImg.hidden) return;
-  const width = resultImg.clientWidth;
-  const height = resultImg.clientHeight;
+  const rect = resultImg.getBoundingClientRect();
+  const width = Math.round(rect.width);
+  const height = Math.round(rect.height);
   if (!width || !height) return;
   resultCanvas.width = width;
   resultCanvas.height = height;
@@ -500,8 +542,9 @@ function scheduleOverlayDraw() {
 
 function drawOverlay() {
   if (!removeMask || resultImg.hidden) return;
-  const width = resultImg.clientWidth;
-  const height = resultImg.clientHeight;
+  const rect = resultImg.getBoundingClientRect();
+  const width = Math.round(rect.width);
+  const height = Math.round(rect.height);
   if (!width || !height) return;
   maskOverlay.width = width;
   maskOverlay.height = height;
@@ -694,6 +737,7 @@ async function processFile(file) {
   brushCursor.hidden = true;
   compareActive = false;
   compareImg.hidden = true;
+  setZoom(1);
   resultFrame.classList.remove('cut', 'fall');
   fallen = false;
   resultPlaceholder.hidden = false;
@@ -778,6 +822,7 @@ function reset() {
   compareActive = false;
   resultOriginal.hidden = true;
   compareImg.hidden = true;
+  setZoom(1);
   brushCursor.hidden = true;
   resultFrame.classList.remove('cut', 'fall');
   if (originalUrl) URL.revokeObjectURL(originalUrl);

@@ -129,6 +129,7 @@
               <input type="range" id="brush-size" min="5" max="120" step="5" value="40" />
               <div class="mask-actions">
                 <button type="button" class="mini-btn" id="undo-btn" disabled>Rückgängig</button>
+                <button type="button" class="mini-btn" id="redo-btn" disabled>Vor</button>
                 <button type="button" class="mini-btn" id="clear-mask-btn">Maske löschen</button>
               </div>
             </div>
@@ -185,7 +186,10 @@
               <span id="output-meta"></span>
             </div>
           </fieldset>
-          <button type="button" id="download-btn" disabled>Datei speichern</button>
+          <div class="save-row">
+            <button type="button" id="download-btn" disabled>Datei speichern</button>
+            <button type="button" class="mini-btn" id="copy-btn" disabled>Kopieren</button>
+          </div>
         </aside>
       </div>
     </section>
@@ -254,6 +258,24 @@
       <a class="tb-cell" href="https://github.com/DerRuhige/bg-remover" rel="noopener">Quellcode</a>
     </div>
   </footer>
+
+  <dialog id="shortcut-dialog" aria-labelledby="shortcut-title">
+    <h3 id="shortcut-title">Tastenkürzel</h3>
+    <table class="shortcut-table">
+      <tbody>
+        <tr><td>Modus Aus / Wegmachen / Behalten</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td></tr>
+        <tr><td>Pinsel kleiner / größer</td><td><kbd>[</kbd> <kbd>]</kbd></td></tr>
+        <tr><td>Rückgängig</td><td><kbd>Strg</kbd> + <kbd>Z</kbd></td></tr>
+        <tr><td>Vor</td><td><kbd>Strg</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td></tr>
+        <tr><td>Bild einfügen</td><td><kbd>Strg</kbd> + <kbd>V</kbd></td></tr>
+        <tr><td>Malmodus beenden</td><td><kbd>Esc</kbd></td></tr>
+        <tr><td>Diese Übersicht</td><td><kbd>?</kbd></td></tr>
+      </tbody>
+    </table>
+    <form method="dialog">
+      <button type="submit" class="mini-btn">Schließen</button>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

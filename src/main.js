@@ -42,10 +42,13 @@ const maskModeRadios = document.querySelectorAll('input[name="mask-mode"]');
 const brushSize = $('brush-size');
 const brushSizeValue = $('brush-size-value');
 const undoBtn = $('undo-btn');
+const redoBtn = $('redo-btn');
 const clearMaskBtn = $('clear-mask-btn');
 
 const downloadBtn = $('download-btn');
+const copyBtn = $('copy-btn');
 const resetBtn = $('reset-btn');
+const shortcutDialog = $('shortcut-dialog');
 
 const COLORS = { remove: '#ff3b30', keep: '#2fbf5f' };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,6 +75,7 @@ let restoreMask = null;
 let removeDirty = false;
 let restoreDirty = false;
 let undoStack = [];
+let redoStack = [];
 let painting = false;
 let stroke = null;
 let lastPaint = null;
@@ -140,7 +144,34 @@ window.addEventListener('paste', (e) => {
 window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && cutoutReady && !processing) {
     e.preventDefault();
-    undoMask();
+    if (e.shiftKey) redoMask();
+    else undoMask();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && cutoutReady && !processing) {
+    e.preventDefault();
+    redoMask();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const onField = e.target instanceof Element && e.target.closest('input, select, textarea, dialog');
+  if (onField) return;
+  if (e.key === '?') {
+    e.preventDefault();
+    if (shortcutDialog.open) shortcutDialog.close();
+    else shortcutDialog.showModal();
+    return;
+  }
+  if (!cutoutReady || processing) return;
+  if (e.key === '1' || e.key === '2' || e.key === '3') {
+    setMaskMode(['off', 'remove', 'keep'][Number(e.key) - 1]);
+  } else if (e.key === '[' || e.key === ']') {
+    e.preventDefault();
+    const next = Number(brushSize.value) + (e.key === ']' ? 5 : -5);
+    brushSize.value = Math.min(120, Math.max(5, next));
+    brushSize.dispatchEvent(new Event('input'));
+  } else if (e.key === 'Escape') {
+    setMaskMode('off');
   }
 });
 
@@ -205,7 +236,28 @@ maskModeRadios.forEach((radio) => {
 });
 
 undoBtn.addEventListener('click', undoMask);
+redoBtn.addEventListener('click', redoMask);
 clearMaskBtn.addEventListener('click', clearMasks);
+
+copyBtn.addEventListener('click', async () => {
+  if (!exportBlob) return;
+  copyBtn.disabled = true;
+  try {
+    const bitmap = await createImageBitmap(exportBlob);
+    const canvas = makeCanvas(bitmap.width, bitmap.height);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    const label = copyBtn.textContent;
+    copyBtn.textContent = 'Kopiert';
+    setTimeout(() => { copyBtn.textContent = label; copyBtn.disabled = !exportBlob; }, 1500);
+  } catch (error) {
+    console.error(error);
+    showError('Kopieren nicht möglich – dein Browser blockiert den Zugriff auf die Zwischenablage. Nutze stattdessen „Datei speichern“.');
+    copyBtn.disabled = !exportBlob;
+  }
+});
 window.addEventListener('resize', () => drawOverlay());
 
 maskOverlay.addEventListener('pointerdown', (e) => {
@@ -265,6 +317,13 @@ function updateSwatchActive() {
   });
 }
 
+function setMaskMode(mode) {
+  const radio = document.querySelector(`input[name="mask-mode"][value="${mode}"]`);
+  if (!radio) return;
+  radio.checked = true;
+  updateOverlayVisibility();
+}
+
 function updateOverlayVisibility() {
   const active = cutoutReady && maskMode() !== 'off';
   maskOverlay.hidden = !active;
@@ -299,7 +358,9 @@ function initMasks(width, height) {
   removeDirty = false;
   restoreDirty = false;
   undoStack = [];
+  redoStack = [];
   undoBtn.disabled = true;
+  redoBtn.disabled = true;
 }
 
 function makeCanvas(width, height) {
@@ -422,15 +483,50 @@ function drawOverlay() {
   ctx.globalAlpha = 1;
 }
 
-function pushUndo(entry) {
+function pushUndo(entry, clearRedo = true) {
   undoStack.push(entry);
   if (undoStack.length > 5) undoStack.shift();
   undoBtn.disabled = false;
+  if (clearRedo) {
+    redoStack = [];
+    redoBtn.disabled = true;
+  }
+}
+
+function maskState(target) {
+  if (target === 'keep') {
+    return { target: 'keep', data: restoreMask.getContext('2d').getImageData(0, 0, restoreMask.width, restoreMask.height) };
+  }
+  if (target === 'remove') {
+    return { target: 'remove', data: removeMask.getContext('2d').getImageData(0, 0, removeMask.width, removeMask.height) };
+  }
+  return {
+    target: 'both',
+    remove: removeMask.getContext('2d').getImageData(0, 0, removeMask.width, removeMask.height),
+    restore: restoreMask.getContext('2d').getImageData(0, 0, restoreMask.width, restoreMask.height),
+  };
 }
 
 function undoMask() {
   const snap = undoStack.pop();
   if (!snap) return;
+  redoStack.push(maskState(snap.target));
+  applySnapshot(snap);
+  undoBtn.disabled = undoStack.length === 0;
+  redoBtn.disabled = false;
+  render();
+}
+
+function redoMask() {
+  const snap = redoStack.pop();
+  if (!snap) return;
+  pushUndo(maskState(snap.target), false);
+  applySnapshot(snap);
+  redoBtn.disabled = redoStack.length === 0;
+  render();
+}
+
+function applySnapshot(snap) {
   if (snap.target === 'keep') {
     restoreSnapshot(restoreMask, snap.data);
   } else if (snap.target === 'remove') {
@@ -439,8 +535,6 @@ function undoMask() {
     restoreSnapshot(removeMask, snap.remove);
     restoreSnapshot(restoreMask, snap.restore);
   }
-  undoBtn.disabled = undoStack.length === 0;
-  render();
 }
 
 function restoreSnapshot(canvas, data) {
@@ -574,6 +668,7 @@ async function processFile(file) {
   modelSelect.disabled = true;
   deviceSelect.disabled = true;
   downloadBtn.disabled = true;
+  copyBtn.disabled = true;
   progressSection.hidden = false;
   setProgress(0, 'KI-Modell wird geladen …');
 
@@ -608,6 +703,7 @@ async function processFile(file) {
     qualityControl.hidden = formatSelect.value === 'png';
     updateSwatchActive();
     updateOverlayVisibility();
+    copyBtn.disabled = false;
 
     await render();
     progressSection.hidden = true;
@@ -664,10 +760,14 @@ function reset() {
   removeDirty = false;
   restoreDirty = false;
   undoStack = [];
+  redoStack = [];
+  undoBtn.disabled = true;
+  redoBtn.disabled = true;
   fileInput.value = '';
   workspace.hidden = true;
   errorBox.hidden = true;
   downloadBtn.disabled = true;
+  copyBtn.disabled = true;
 }
 
 function showError(message) {

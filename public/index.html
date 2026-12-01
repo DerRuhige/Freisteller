@@ -83,12 +83,17 @@
                 <img id="result-img" alt="Bild ohne Hintergrund" hidden />
                 <canvas id="result-canvas" hidden></canvas>
                 <img id="result-original" alt="" aria-hidden="true" hidden />
+                <img id="compare-img" alt="" aria-hidden="true" hidden />
                 <div id="brush-cursor" hidden></div>
                 <canvas id="mask-overlay" hidden></canvas>
               </div>
               <div id="result-placeholder">
                 <p id="placeholder-text">Modell wird geladen – dein Bild bleibt auf diesem Gerät.</p>
               </div>
+            </div>
+            <div class="compare-row" id="compare-row" hidden>
+              <button type="button" class="mini-btn" id="compare-btn" aria-pressed="false">Vergleichen</button>
+              <input type="range" id="compare-range" min="0" max="100" step="1" value="50" aria-label="Anteil des Originals von links" />
             </div>
           </figure>
           <div id="progress-section" hidden>

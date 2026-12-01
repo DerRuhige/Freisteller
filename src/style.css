@@ -556,6 +556,34 @@ figcaption {
   transition: transform .75s cubic-bezier(.3, .7, .4, 1), opacity .75s;
 }
 
+/* Vorher/Nachher: Original liegt geclippt über dem Freisteller */
+
+#compare-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.compare-row input[type="range"] {
+  flex: 1;
+}
+
+.compare-row .mini-btn[aria-pressed="true"] {
+  background: var(--grafit);
+  color: var(--bogen);
+}
+
 .result-frame.fall #result-original {
   transform: translateY(135%) rotate(9deg);
   opacity: 0;

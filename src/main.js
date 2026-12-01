@@ -38,6 +38,10 @@ const resultCanvas = $('result-canvas');
 const resultOriginal = $('result-original');
 const scissorsEl = $('progress-scissors');
 const sheetDate = $('sheet-date');
+const compareRow = $('compare-row');
+const compareBtn = $('compare-btn');
+const compareRange = $('compare-range');
+const compareImg = $('compare-img');
 const maskModeRadios = document.querySelectorAll('input[name="mask-mode"]');
 const brushSize = $('brush-size');
 const brushSizeValue = $('brush-size-value');
@@ -81,6 +85,7 @@ let stroke = null;
 let lastPaint = null;
 let overlayRaf = null;
 let fallen = false;
+let compareActive = false;
 let renderBusy = false;
 let renderQueued = false;
 let liveRaf = null;
@@ -321,8 +326,17 @@ function setMaskMode(mode) {
   const radio = document.querySelector(`input[name="mask-mode"][value="${mode}"]`);
   if (!radio) return;
   radio.checked = true;
+  if (mode !== 'off') compareActive = false;
   updateOverlayVisibility();
 }
+
+compareBtn.addEventListener('click', () => {
+  if (!cutoutReady) return;
+  compareActive = !compareActive;
+  updateOverlayVisibility();
+});
+
+compareRange.addEventListener('input', updateCompare);
 
 function updateOverlayVisibility() {
   const active = cutoutReady && maskMode() !== 'off';
@@ -336,6 +350,23 @@ function updateOverlayVisibility() {
   } else if (fallen) {
     resultOriginal.hidden = true;
   }
+  updateCompare();
+}
+
+function updateCompare() {
+  const show = compareActive && cutoutReady && !painting && maskMode() === 'off';
+  compareBtn.setAttribute('aria-pressed', String(compareActive));
+  compareBtn.textContent = compareActive ? 'Vergleich an' : 'Vergleichen';
+  compareRange.disabled = !compareActive;
+  compareRow.hidden = !cutoutReady;
+  if (!show) {
+    compareImg.hidden = true;
+    return;
+  }
+  if (!compareImg.getAttribute('src')) compareImg.src = originalUrl;
+  const pct = Number(compareRange.value);
+  compareImg.hidden = false;
+  compareImg.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
 }
 
 function updateBrushCursor(e) {
@@ -661,6 +692,8 @@ async function processFile(file) {
   resultCanvas.hidden = true;
   resultOriginal.hidden = true;
   brushCursor.hidden = true;
+  compareActive = false;
+  compareImg.hidden = true;
   resultFrame.classList.remove('cut', 'fall');
   fallen = false;
   resultPlaceholder.hidden = false;
@@ -742,7 +775,9 @@ function playFall() {
 function reset() {
   if (processing) return;
   fallen = false;
+  compareActive = false;
   resultOriginal.hidden = true;
+  compareImg.hidden = true;
   brushCursor.hidden = true;
   resultFrame.classList.remove('cut', 'fall');
   if (originalUrl) URL.revokeObjectURL(originalUrl);
@@ -763,6 +798,7 @@ function reset() {
   redoStack = [];
   undoBtn.disabled = true;
   redoBtn.disabled = true;
+  compareImg.removeAttribute('src');
   fileInput.value = '';
   workspace.hidden = true;
   errorBox.hidden = true;

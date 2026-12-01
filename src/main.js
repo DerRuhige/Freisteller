@@ -75,6 +75,10 @@ if ('serviceWorker' in navigator) {
 }
 
 if (sheetDate) sheetDate.textContent = new Date().toLocaleDateString('de-DE');
+if (window.matchMedia('(pointer: coarse)').matches) {
+  brushSize.value = '60';
+  brushSizeValue.textContent = '60 px';
+}
 const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
 const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };
 

@@ -1019,6 +1019,16 @@ fieldset:disabled { opacity: .5; }
   .pro-grid { grid-template-columns: 1fr; }
 }
 
+/* Touch: größere Trefferflächen, größerer Standard-Pinsel (per JS) */
+
+@media (pointer: coarse) {
+  .swatch { width: 34px; height: 34px; }
+  .radio-chip { padding: 8px 0; }
+  .mini-btn { padding: 10px 14px; }
+  .kopf nav a { padding: 10px 12px; }
+  select { padding: 11px 10px; }
+}
+
 /* Reduced motion: der Schnitt passiert hart, ohne Fall */
 
 @media (prefers-reduced-motion: reduce) {

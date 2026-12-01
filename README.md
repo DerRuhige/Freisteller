@@ -9,13 +9,19 @@ Gerät nie.
 ## Features
 
 - Bild per Drag & Drop (auf der ganzen Seite), Dateiauswahl oder Einfügen mit Strg+V laden
-- Pinselring zeigt die Pinselgröße am Cursor, Strg+Z macht Pinselstriche rückgängig
+- Stapelverarbeitung: mehrere Bilder auf einmal freistellen, einzeln oder gesammelt speichern
+- Pinselring zeigt die Pinselgröße am Cursor; Rückgängig (Strg+Z) und Vor (Strg+Shift+Z)
+- Tastenkürzel: 1/2/3 für Aus/Wegmachen/Behalten, [ und ] für die Pinselgröße, ? zeigt die Übersicht
+- Zoom (100–500 %) beim Korrigieren – Mausrad zoomt an der Cursorposition, für präzise Pinselstriche an kleinen Details
+- Vorher/Nachher-Vergleich: Schieberegler legt das Original über den Freisteller
+- Ergebnis in die Zwischenablage kopieren oder als Datei speichern
 - Drei Modellgrößen wählbar: klein (44 MB), mittel (88 MB), groß (176 MB)
 - Recheneinheit wählbar: WebGPU (beschleunigt) oder CPU (läuft überall)
+- Offline-Fähigkeit per Service Worker: App und Modell bleiben im Cache, nach dem ersten Lauf braucht es keine Verbindung mehr
 - Vorher/Nachher-Vorschau – Transparenz wird als Schachbrettmuster innerhalb der Bildgrenzen gezeigt, wie in der exportierten Datei
 - Nach dem Freistellen zeichnet sich die Schnittlinie, und die Original-Ebene fällt vom Bogen (bei reduzierter Bewegung wird hart geschnitten)
 - Beim Korrigieren mit dem Pinsel liegt das Original gedimmt unter dem Freisteller, und die Vorschau aktualisiert sich live während des Malens
-- Maskierungs-Editor: falsch entfernte Stellen zurückholen oder Reste wegmachen (Pinsel mit Größe, weicher Kante, Rückgängig)
+- Maskierungs-Editor: falsch entfernte Stellen zurückholen oder Reste wegmachen (Pinsel mit Größe, weicher Kante)
 - Live-Anpassungen am Ergebnis ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, Dateiformat (PNG/WebP/JPEG), Qualität
 - Größen- und Dateigrößenanzeige vor dem Download
 - Kein Upload, keine Cookies, kein Tracking, kein Konto, kostenlos
@@ -32,8 +38,9 @@ npx serve dist
 
 Danach http://localhost:3000 im Browser öffnen.
 
-> Beim ersten Einsatz lädt der Browser das gewählte Modell einmalig (44–176 MB) und
-> speichert es im Cache. Danach funktioniert die App auch offline.
+> Beim ersten Einsatz lädt der Browser das gewählte Modell einmalig (44–176 MB). Ein
+> Service Worker speichert es dauerhaft – danach funktioniert die App auch offline
+> und ohne erneuten Download.
 
 ## Projektstruktur
 

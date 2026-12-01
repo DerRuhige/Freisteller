@@ -6,6 +6,8 @@ Freisteller entfernt den Hintergrund von Bildern mit dem U2Net-Modell (ISNet) �
 komplett im Browser (WebAssembly/ONNX). Es gibt keinen Server: Deine Bilder verlassen dein
 Gerät nie.
 
+Weitere Tools: <https://derruhige.netlify.app>
+
 ## Features
 
 - Bild per Drag & Drop (auf der ganzen Seite), Dateiauswahl oder Einfügen mit Strg+V laden

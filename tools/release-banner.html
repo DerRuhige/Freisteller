@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --matte: #355e4b;
+    --bogen: #faf9f6;
+    --grafit: #24241e;
+    --schnitt: #d64530;
+    --raster: rgba(250, 250, 247, .09);
+    --linie: rgba(36, 36, 30, .3);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1280px; height: 640px;
+    font-family: 'Overpass', sans-serif;
+    background-color: var(--matte);
+    background-image:
+      repeating-linear-gradient(0deg, var(--raster) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, var(--raster) 0 1px, transparent 1px 48px);
+    display: grid; place-items: center;
+    padding: 56px;
+  }
+  .sheet {
+    position: relative;
+    width: 100%; height: 100%;
+    background: var(--bogen);
+    border: 1.5px solid var(--grafit);
+    border-radius: 3px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.25);
+    display: flex; align-items: stretch;
+    overflow: hidden;
+  }
+  /* Ecken: Passerkreuze wie auf einem Schnittbogen */
+  .crop { position: absolute; width: 22px; height: 22px; }
+  .crop::before, .crop::after { content: ""; position: absolute; background: var(--schnitt); }
+  .crop::before { width: 22px; height: 1.5px; top: 50%; }
+  .crop::after { width: 1.5px; height: 22px; left: 50%; }
+  .crop.tl { top: 16px; left: 16px; }
+  .crop.tr { top: 16px; right: 16px; }
+  .crop.bl { bottom: 16px; left: 16px; }
+  .crop.br { bottom: 16px; right: 16px; }
+
+  .main { flex: 1; padding: 52px 48px 48px; display: grid; grid-template-rows: auto 1fr auto; gap: 28px; }
+
+  .brand-row { display: flex; align-items: center; gap: 18px; }
+  .icon {
+    width: 68px; height: 68px; border-radius: 3px;
+    background: var(--matte); border: 1.5px solid var(--grafit);
+    box-shadow: 0 3px 0 rgba(0,0,0,.2);
+    display: grid; place-items: center;
+  }
+  h1 { font-size: 58px; font-weight: 800; color: var(--grafit); letter-spacing: -0.01em; line-height: 1; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--schnitt); color: var(--bogen);
+    font-weight: 800; font-size: 26px; letter-spacing: .04em;
+    padding: 8px 20px; border-radius: 2px;
+    width: max-content;
+  }
+  .sub { font-size: 26px; font-weight: 400; color: var(--grafit); margin-top: 14px; }
+
+  ul { list-style: none; padding: 0; display: grid; gap: 14px; align-content: center; }
+  li { display: flex; align-items: center; gap: 14px; font-size: 23px; color: var(--grafit); }
+  li::before { content: ""; width: 11px; height: 11px; background: var(--schnitt); border-radius: 2px; flex: 0 0 auto; }
+
+  .titleblock {
+    display: grid; grid-template-columns: auto 1fr auto;
+    border-top: 1.5px solid var(--grafit);
+    padding-top: 14px;
+    font-size: 15px; font-variant-numeric: tabular-nums; color: var(--grafit);
+    gap: 24px; align-items: baseline;
+  }
+  .titleblock .k { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 12.5px; color: rgba(36,36,30,.65); margin-right: 8px; }
+
+  /* Rechte Seite: Darstellung des Schnitts */
+  .visual {
+    width: 420px; border-left: 1.5px dashed var(--schnitt);
+    display: grid; place-items: center; padding: 40px;
+  }
+  .demo { width: 320px; height: 320px; position: relative; }
+  .demo .photo {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #2244aa, #88bbff);
+    border: 1.5px solid var(--grafit); border-radius: 3px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.18);
+    transform: translateY(10px) rotate(6deg);
+    opacity: .55;
+  }
+  .demo .cutout {
+    position: absolute; inset: 0;
+    border-radius: 3px;
+    background:
+      radial-gradient(circle at 50% 42%, #ffe27a 0 88px, transparent 89px),
+      radial-gradient(circle at 50% 42%, transparent 0 86px, var(--bogen) 87px);
+    background-color: var(--matte);
+    background-image:
+      repeating-linear-gradient(45deg, rgba(36,36,30,.10) 0 10px, transparent 10px 20px),
+      repeating-linear-gradient(-45deg, rgba(36,36,30,.10) 0 10px, transparent 10px 20px),
+      radial-gradient(circle at 50% 42%, #ffe27a 0 84px, transparent 85px);
+  }
+  .demo .ball {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+    width: 168px; height: 168px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe27a, #f0b400);
+    border: 2px solid rgba(36,36,30,.35);
+  }
+  .demo .dash {
+    position: absolute; inset: 6px;
+    border: 1.5px dashed var(--schnitt); border-radius: 3px;
+  }
+  .scissors { position: absolute; right: -26px; top: 16%; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="main">
+      <div class="brand-row">
+        <div class="icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#faf9f6" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/>
+            <path d="M8.2 7.6 L20 18 M8.2 16.4 L20 6"/>
+          </svg>
+        </div>
+        <h1>FREISTELLER</h1>
+      </div>
+      <div>
+        <div class="badge">RELEASE&nbsp;1.4.0</div>
+        <div class="sub">Hintergrund-Entfernung komplett im Browser.</div>
+      </div>
+      <ul>
+        <li>KI läuft lokal – keine Bilder werden hochgeladen</li>
+        <li>Pinselkorrekturen, Zoom, Vorher/Nachher</li>
+        <li>Stapelverarbeitung, Kopieren, Tastenkürzel</li>
+        <li>Offline-fähig nach dem ersten Lauf</li>
+      </ul>
+      <div class="titleblock">
+        <div><span class="k">Projekt</span>Freisteller</div>
+        <div><span class="k">Version</span>1.4.0 – Erstes Release</div>
+        <div><span class="k">Lizenz</span>MIT</div>
+      </div>
+    </div>
+    <div class="visual">
+      <div class="demo">
+        <div class="photo"></div>
+        <div class="cutout"></div>
+        <div class="ball"></div>
+        <div class="dash"></div>
+        <svg class="scissors" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#d64530" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/>
+          <path d="M8.2 7.6 L20 18 M8.2 16.4 L20 6"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

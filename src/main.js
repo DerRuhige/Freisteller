@@ -58,6 +58,10 @@ const downloadBtn = $('download-btn');
 const copyBtn = $('copy-btn');
 const resetBtn = $('reset-btn');
 const shortcutDialog = $('shortcut-dialog');
+const batchSection = $('batch-section');
+const batchList = $('batch-list');
+const batchSaveBtn = $('batch-save-btn');
+const batchResetBtn = $('batch-reset-btn');
 
 const COLORS = { remove: '#ff3b30', keep: '#2fbf5f' };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -93,11 +97,13 @@ let fallen = false;
 let compareActive = false;
 let zoomLevel = 1;
 let renderBusy = false;
+let batchRunning = false;
+let batchResults = [];
 let renderQueued = false;
 let liveRaf = null;
 
 dropZone.addEventListener('click', () => {
-  if (!processing) fileInput.click();
+  if (!processing && !batchRunning) fileInput.click();
 });
 
 dropZone.addEventListener('keydown', (e) => {
@@ -108,7 +114,7 @@ dropZone.addEventListener('keydown', (e) => {
 });
 
 fileInput.addEventListener('change', () => {
-  if (fileInput.files.length > 0) processFile(fileInput.files[0]);
+  if (fileInput.files.length > 0) processFiles(fileInput.files);
 });
 
 dropZone.addEventListener('dragover', (e) => {
@@ -123,8 +129,7 @@ dropZone.addEventListener('dragleave', () => {
 dropZone.addEventListener('drop', (e) => {
   e.preventDefault();
   dropZone.classList.remove('dragging');
-  const file = e.dataTransfer.files[0];
-  if (file && !processing) processFile(file);
+  if (e.dataTransfer.files.length > 0 && !processing && !batchRunning) processFiles(e.dataTransfer.files);
 });
 
 window.addEventListener('dragover', (e) => {
@@ -139,16 +144,15 @@ window.addEventListener('dragleave', (e) => {
 window.addEventListener('drop', (e) => {
   e.preventDefault();
   dropZone.classList.remove('dragging');
-  const file = e.dataTransfer?.files?.[0];
-  if (file && !processing) processFile(file);
+  if (e.dataTransfer?.files?.length > 0 && !processing && !batchRunning) processFiles(e.dataTransfer.files);
 });
 
 window.addEventListener('paste', (e) => {
-  if (processing) return;
+  if (processing || batchRunning) return;
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) {
     const file = item.getAsFile();
-    if (file) processFile(file);
+    if (file) processFiles([file]);
   }
 });
 
@@ -715,7 +719,146 @@ async function renderNow() {
   });
 }
 
+async function processFiles(fileList) {
+  const images = [...fileList].filter((file) => file.type.startsWith('image/'));
+  if (images.length === 0) {
+    showError('Bitte wähle eine Bilddatei (PNG, JPG oder WebP).');
+    return;
+  }
+  if (images.length === 1) {
+    processFile(images[0]);
+    return;
+  }
+  await processBatch(images);
+}
+
+async function processBatch(files) {
+  batchRunning = true;
+  errorBox.hidden = true;
+  workspace.hidden = true;
+  batchSection.hidden = false;
+  batchList.innerHTML = '';
+  batchResults = [];
+  batchSaveBtn.disabled = true;
+  batchResetBtn.disabled = true;
+  modelSelect.disabled = true;
+  deviceSelect.disabled = true;
+  batchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  for (const file of files) {
+    const li = document.createElement('li');
+    li.className = 'batch-item';
+    const thumb = document.createElement('img');
+    thumb.alt = '';
+    const info = document.createElement('div');
+    info.className = 'batch-info';
+    const name = document.createElement('strong');
+    name.textContent = file.name;
+    const status = document.createElement('span');
+    status.className = 'batch-status';
+    status.textContent = 'Wird freigestellt …';
+    info.append(name, status);
+    const dl = document.createElement('button');
+    dl.type = 'button';
+    dl.className = 'mini-btn batch-dl';
+    dl.textContent = 'Speichern';
+    dl.disabled = true;
+    li.append(thumb, info, dl);
+    batchList.appendChild(li);
+
+    try {
+      const cutoutBlob = await removeBackground(file, {
+        model: modelSelect.value,
+        device: deviceSelect.value,
+        output: { format: 'image/png' },
+        progress: (key, current, total) => {
+          const percent = total > 0 ? Math.round((current / total) * 100) : 0;
+          const stage = key.startsWith('fetch') ? 'Modell wird geladen' : 'Wird freigestellt';
+          status.textContent = `${stage} … ${percent} %`;
+        },
+      });
+      const url = URL.createObjectURL(cutoutBlob);
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Ergebnis konnte nicht geladen werden.'));
+        img.src = url;
+      });
+      const blob = await composeExport(img);
+      URL.revokeObjectURL(url);
+      thumb.src = URL.createObjectURL(blob);
+      const sizeKb = blob.size > 1024 * 1024
+        ? `${(blob.size / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.round(blob.size / 1024)} KB`;
+      status.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${sizeKb}`;
+      dl.disabled = false;
+      dl.addEventListener('click', () => downloadBlob(blob, file.name));
+      batchResults.push(blob);
+    } catch (error) {
+      console.error(error);
+      status.textContent = 'Fehlgeschlagen – übersprungen';
+    }
+  }
+
+  batchSaveBtn.disabled = batchResults.length === 0;
+  batchResetBtn.disabled = false;
+  modelSelect.disabled = false;
+  deviceSelect.disabled = false;
+  batchRunning = false;
+}
+
+async function composeExport(img) {
+  let width = img.naturalWidth;
+  let height = img.naturalHeight;
+  const maxDim = sizeSelect.value;
+  if (maxDim !== 'original') {
+    const scale = Math.min(1, Number(maxDim) / Math.max(width, height));
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+  }
+  const format = formatSelect.value;
+  const canvas = makeCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  if (bgMode() === 'color' || format === 'jpeg') {
+    ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.drawImage(img, 0, 0, width, height);
+  const quality = format === 'png' ? undefined : Number(qualityRange.value);
+  return new Promise((resolve) => canvas.toBlob(resolve, MIME[format], quality));
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `freisteller-${name.replace(/\.[^.]+$/, '')}.${EXT[formatSelect.value]}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+batchSaveBtn.addEventListener('click', async () => {
+  const blobs = [...batchResults];
+  for (let i = 0; i < blobs.length; i++) {
+    downloadBlob(blobs[i], `stapel-${i + 1}`);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+});
+
+batchResetBtn.addEventListener('click', () => {
+  if (batchRunning) return;
+  for (const li of batchList.children) {
+    const thumb = li.querySelector('img');
+    if (thumb?.src) URL.revokeObjectURL(thumb.src);
+  }
+  batchList.innerHTML = '';
+  batchResults = [];
+  batchSection.hidden = true;
+  fileInput.value = '';
+});
+
 async function processFile(file) {
+  if (batchRunning) return;
   if (!file.type.startsWith('image/')) {
     showError('Bitte wähle eine Bilddatei (PNG, JPG oder WebP).');
     return;

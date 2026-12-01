@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --matte: #355e4b;
+    --bogen: #faf9f6;
+    --grafit: #24241e;
+    --schnitt: #d64530;
+    --raster: rgba(250, 250, 247, .09);
+    --linie: rgba(36, 36, 30, .3);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1280px; height: 560px;
+    font-family: 'Overpass', sans-serif;
+    background-color: var(--matte);
+    background-image:
+      repeating-linear-gradient(0deg, var(--raster) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, var(--raster) 0 1px, transparent 1px 48px);
+    display: flex; align-items: center; justify-content: center;
+    gap: 56px; padding: 48px;
+  }
+  .left { max-width: 620px; display: grid; gap: 22px; justify-items: start; }
+  .brand-row { display: flex; align-items: center; gap: 18px; }
+  .icon {
+    width: 84px; height: 84px; border-radius: 4px;
+    background: var(--bogen); border: 1.5px solid var(--grafit);
+    box-shadow: 0 3px 0 rgba(0,0,0,.25);
+    display: grid; place-items: center;
+  }
+  h1 { font-size: 76px; font-weight: 800; color: var(--bogen); letter-spacing: -0.01em; line-height: 1; }
+  .sub { font-size: 30px; font-weight: 400; color: rgba(250, 249, 246, .92); }
+  ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+  li {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 22px; color: rgba(250, 249, 246, .95);
+  }
+  li::before {
+    content: ""; width: 12px; height: 12px; background: var(--schnitt);
+    border-radius: 2px; flex: 0 0 auto;
+  }
+  .visual { position: relative; width: 400px; display: grid; gap: 26px; }
+  .card {
+    background: var(--bogen); border: 1.5px solid var(--grafit);
+    border-radius: 3px; box-shadow: 0 3px 0 rgba(0,0,0,.25);
+    padding: 14px; display: grid; gap: 10px; justify-items: center;
+  }
+  .label { font-size: 13px; font-weight: 600; letter-spacing: .1em; color: var(--grafit); text-transform: uppercase; }
+  .mini { width: 300px; height: 130px; border: 1px solid var(--linie); position: relative; overflow: hidden; }
+  .sky { background: linear-gradient(135deg, #2244aa, #88bbff); }
+  .ball {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 78px; height: 78px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe27a, #f0b400);
+    border: 2px solid rgba(36,36,30,.35);
+  }
+  .checker {
+    background-color: #f6f5f2;
+    background-image:
+      linear-gradient(45deg, rgba(36, 36, 30, .09) 25%, transparent 25%, transparent 75%, rgba(36, 36, 30, .09) 75%),
+      linear-gradient(45deg, rgba(36, 36, 30, .09) 25%, transparent 25%, transparent 75%, rgba(36, 36, 30, .09) 75%);
+    background-size: 16px 16px; background-position: 0 0, 8px 8px;
+  }
+  .cutline {
+    position: absolute; left: 10px; right: 10px; top: 50%;
+    border-top: 2px dashed var(--schnitt);
+  }
+  .scissors {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; color: var(--schnitt);
+    background: var(--bogen); border-radius: 50%; padding: 4px;
+  }
+  .arrow { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); width: 26px; color: var(--schnitt); }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand-row">
+      <div class="icon">
+        <svg width="54" height="54" viewBox="0 0 100 100">
+          <rect x="18" y="18" width="64" height="64" fill="#faf9f6" stroke="#24241e" stroke-width="4"/>
+          <circle cx="62" cy="62" r="17" fill="#355e4b" stroke="#24241e" stroke-width="3"/>
+          <path d="M 18 82 L 40 60" stroke="#d64530" stroke-width="4" stroke-dasharray="6 5"/>
+        </svg>
+      </div>
+      <h1>Freisteller</h1>
+    </div>
+    <p class="sub" id="subtitle">Hintergrund entfernen – ohne Upload.</p>
+    <ul>
+      <li id="b1">KI-Modell rechnet direkt im Browser</li>
+      <li id="b2">Kein Server, kein Konto, kein Tracking</li>
+      <li id="b3">Pinselkorrekturen, Zoom &amp; Stapelverarbeitung</li>
+      <li id="b4">Läuft offline, sobald das Modell geladen ist</li>
+    </ul>
+  </div>
+
+  <div class="visual">
+    <div class="card">
+      <span class="label" id="label-before">Vorher</span>
+      <div class="mini sky">
+        <div class="ball"></div>
+        <div class="cutline"></div>
+        <svg class="scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <span class="label" id="label-after">Nachher</span>
+      <div class="mini checker">
+        <div class="ball"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get('lang') === 'en') {
+    document.getElementById('subtitle').textContent = 'Background removal – without uploads.';
+    document.getElementById('b1').textContent = 'AI model runs entirely in your browser';
+    document.getElementById('b2').textContent = 'No server, no account, no tracking';
+    document.getElementById('b3').textContent = 'Brush corrections, zoom & batch processing';
+    document.getElementById('b4').textContent = 'Works offline once the model is loaded';
+    document.getElementById('label-before').textContent = 'Before';
+    document.getElementById('label-after').textContent = 'After';
+    document.documentElement.lang = 'en';
+  }
+</script>
+</body>
+</html>

@@ -1,32 +1,70 @@
-# Freisteller
+# Freisteller – Hintergrund-Entferner im Browser
 
-**Ein lokales Werkzeug. Gebaut von [DerRuhige](https://github.com/DerRuhige) mit Unterstützung von [Mistral AI](https://mistral.ai) – Made in Europe.**
+[English](README.en.md) · **Deutsch**
 
-Freisteller entfernt den Hintergrund von Bildern mit dem U2Net-Modell (ISNet) – und rechnet
-komplett im Browser (WebAssembly/ONNX). Es gibt keinen Server: Deine Bilder verlassen dein
-Gerät nie.
+![Freisteller – Hintergrund entfernen, ohne Upload](assets/readme-banner.png)
 
-Weitere Tools: <https://derruhige.netlify.app>
+**Version 1.4.0**
 
-## Features
+Freisteller schneidet den Hintergrund aus Bildern – mit dem ISNet-Modell, das komplett im Browser rechnet. Kein Upload, kein Konto, kein Tracking: Deine Bilder verlassen dein Gerät nie.
 
-- Bild per Drag & Drop (auf der ganzen Seite), Dateiauswahl oder Einfügen mit Strg+V laden
-- Stapelverarbeitung: mehrere Bilder auf einmal freistellen, einzeln oder gesammelt speichern
-- Pinselring zeigt die Pinselgröße am Cursor; Rückgängig (Strg+Z) und Vor (Strg+Shift+Z)
-- Tastenkürzel: 1/2/3 für Aus/Wegmachen/Behalten, [ und ] für die Pinselgröße, ? zeigt die Übersicht
-- Zoom (100–500 %) beim Korrigieren – Mausrad zoomt an der Cursorposition, für präzise Pinselstriche an kleinen Details
-- Vorher/Nachher-Vergleich: Schieberegler legt das Original über den Freisteller
-- Ergebnis in die Zwischenablage kopieren oder als Datei speichern
-- Drei Modellgrößen wählbar: klein (44 MB), mittel (88 MB), groß (176 MB)
-- Recheneinheit wählbar: WebGPU (beschleunigt) oder CPU (läuft überall)
-- Offline-Fähigkeit per Service Worker: App und Modell bleiben im Cache, nach dem ersten Lauf braucht es keine Verbindung mehr
-- Vorher/Nachher-Vorschau – Transparenz wird als Schachbrettmuster innerhalb der Bildgrenzen gezeigt, wie in der exportierten Datei
-- Nach dem Freistellen zeichnet sich die Schnittlinie, und die Original-Ebene fällt vom Bogen (bei reduzierter Bewegung wird hart geschnitten)
-- Beim Korrigieren mit dem Pinsel liegt das Original gedimmt unter dem Freisteller, und die Vorschau aktualisiert sich live während des Malens
-- Maskierungs-Editor: falsch entfernte Stellen zurückholen oder Reste wegmachen (Pinsel mit Größe, weicher Kante)
-- Live-Anpassungen am Ergebnis ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, Dateiformat (PNG/WebP/JPEG), Qualität
-- Größen- und Dateigrößenanzeige vor dem Download
-- Kein Upload, keine Cookies, kein Tracking, kein Konto, kostenlos
+---
+
+## Funktionen
+
+- **KI im Browser**: ISNet-Modell per WebAssembly/ONNX, wahlweise mit WebGPU-Beschleunigung
+- **Drei Modellgrößen**: klein (44 MB), mittel (88 MB), groß (176 MB)
+- **Pinselkorrekturen**: falsch entfernte Stellen zurückholen oder Reste wegmachen, mit weicher Kante
+- **Rückgängig und Vor** (Strg+Z / Strg+Shift+Z)
+- **Zoom 100–500 %** beim Korrigieren – Mausrad zoomt an der Cursorposition
+- **Vorher/Nachher-Vergleich**: Schieberegler legt das Original über den Freisteller
+- **Stapelverarbeitung**: mehrere Bilder auf einmal, einzeln oder gesammelt speichern
+- **Live-Anpassungen** ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, PNG/WebP/JPEG, Qualität
+- **Ergebnis kopieren** (Zwischenablage) oder als Datei speichern
+- **Tastenkürzel** mit eingebauter Übersicht (`?`)
+- **Offline-fähig** per Service Worker: nach dem ersten Lauf braucht es keine Verbindung mehr
+- **Drag & Drop auf der ganzen Seite**, Dateiauswahl oder Einfügen mit Strg+V
+- Transparenz wird als **Schachbrettmuster** innerhalb der Bildgrenzen gezeigt – wie in der exportierten Datei
+- Keine Cloud, keine Cookies, keine Telemetrie – alles lokal
+
+---
+
+## Changelog
+
+**1.4.0**
+- **Zoom** (100–500 %) beim Korrigieren, Mausrad zoomt an der Cursorposition
+- **Vorher/Nachher-Vergleich** per Schieberegler
+- **Stapelverarbeitung** für mehrere Bilder mit Einzel- und Sammel-Download
+- **Vor** (Strg+Shift+Z) mit eigenem Verlauf
+- **Tastenkürzel**: 1/2/3 für die Pinselmodi, `[`/`]` für die Pinselgröße, `?` zeigt die Übersicht
+- **Kopieren-Button** für die Zwischenablage
+- **Offline-Fähigkeit** per Service Worker – Modell und App bleiben dauerhaft im Cache
+- Fix: Der Modell-Fetch wird beim ersten Lauf nicht mehr vom Service Worker angetastet (`Load failed` behoben)
+- Mobile-Feinschliff: größerer Standard-Pinsel, größere Trefferflächen
+
+**1.3.0**
+- Robuste Fehlerbehandlung: Fehler stoppen den Fortschritt und scrollen zur Meldung
+- Modell- und Recheneinheit-Wahl werden während des Laufs gesperrt
+- Pinselring-Cursor zeigt die Pinselgröße am Cursor
+- Strg+Z, Strg+V-Einfügen und Drop auf der ganzen Seite
+- Undo speichert nur die betroffene Maske (weniger RAM)
+
+**1.2.0**
+- Redesign **„Der Schnittbogen"**: Schneidematte, Beschnittmarken, Schnittlinien-Animation und fallende Original-Ebene
+- Transparenz als Schachbrett innerhalb der Bildgrenzen
+- Live-Vorschau beim Pinseln (pro Frame, ohne Kodierung)
+- Design-Dokumentation ([DESIGN.md](./DESIGN.md)) und Slop-Scan (`tools/slop-scan.mjs`)
+
+**1.1.0**
+- Maskierungs-Editor: **Wegmachen** und **Behalten** mit Pinselgröße und weicher Kante
+- Rückgängig-Funktion für Pinselstriche
+- Verarbeitungseinstellungen: Modellgröße, GPU/CPU, Hintergrundfarbe, Zielgröße, Dateiformat, Qualität
+- Live-Anpassung des Ergebnisses ohne erneuten Modelllauf
+
+**1.0.0**
+- Erstveröffentlichung
+
+---
 
 ## Lokal starten
 
@@ -44,22 +82,98 @@ Danach http://localhost:3000 im Browser öffnen.
 > Service Worker speichert es dauerhaft – danach funktioniert die App auch offline
 > und ohne erneuten Download.
 
-## Projektstruktur
+Tests (Playwright, brauchen einen Chromium-Build):
 
+```bash
+npm run test:e2e        # Grundablauf: Freistellen, Pinsel, Undo
+npm run test:features   # Kürzel, Zoom, Vergleich, Kopieren, Stapel
+node e2e-offline.mjs    # Offline-Lauf nach Reload
 ```
-public/index.html   – Oberfläche (Landingpage + Werkzeug)
-src/main.js         – Logik: Upload, KI-Aufruf, Live-Anpassung, Export
-src/style.css       – Design (Overpass, Konzept „Der Schnittbogen“: Bogen auf der Schneidematte, Titelblock, Schnittlinie)
-build.mjs           – esbuild-Bundle nach dist/
-```
-
-## Technik
-
-- [`@imgly/background-removal`](https://www.npmjs.com/package/@imgly/background-removal): ISNet-Modelle (`isnet_quint8` 44 MB, `isnet_fp16` 88 MB, `isnet` 176 MB) via ONNX Runtime Web
-- WASM + Modell werden zur Laufzeit vom offiziellen CDN geladen und vom Browser gecacht
-- Optional WebGPU-Beschleunigung, Fallback auf CPU
-- Bundling mit esbuild, kein Framework
 
 ---
 
-Entwicklung mit [Mistral AI](https://mistral.ai) unterstützt – europäische KI aus Paris.
+## Bedienung
+
+1. **Bild einlegen** – per Drag & Drop, Dateiauswahl oder Strg+V; mehrere Bilder auf einmal möglich
+2. **Freistellen** – Modell und Recheneinheit wählen; der Fortschritt zeigt Modell-Laden und Schnitt
+3. **Anpassen, speichern** – mit Pinsel und Zoom korrigieren, Hintergrund und Format wählen, dann kopieren oder speichern
+
+### Tastenkürzel
+
+| Funktion | Tasten |
+|---|---|
+| Modus Aus / Wegmachen / Behalten | `1` `2` `3` |
+| Pinsel kleiner / größer | `[` `]` |
+| Rückgängig / Vor | `Strg+Z` / `Strg+Shift+Z` |
+| Bild einfügen | `Strg+V` |
+| Malmodus beenden | `Esc` |
+| Kürzel-Übersicht | `?` |
+
+---
+
+## Projektstruktur
+
+```
+freisteller/
+├── public/
+│   ├── index.html          Oberfläche (Deutsch)
+│   └── sw.js               Service Worker (Offline-Cache)
+├── src/
+│   ├── main.js             Logik: Modell, Masken, Rendering, Export
+│   └── style.css           Design „Der Schnittbogen"
+├── tools/
+│   ├── banner.html         README-Banner (Vorlage, DE/EN)
+│   └── slop-scan.mjs       Design-Check gegen KI-Erkenner-Muster
+├── assets/
+│   ├── readme-banner.png   Banner Deutsch
+│   └── readme-banner-en.png  Banner Englisch
+├── e2e.mjs                 Grundablauf-Test
+├── e2e-features.mjs        Feature-Tests
+├── e2e-offline.mjs         Offline-Test (Service Worker)
+├── build.mjs               esbuild-Bundle nach dist/
+├── netlify.toml            Deployment-Konfiguration
+└── DESIGN.md               Design-Dokumentation
+```
+
+---
+
+## Technik
+
+| Bestandteil | Umsetzung |
+|---|---|
+| Modellarchitektur | ISNet (U²-Net-Familie) für Salienz-Segmentierung |
+| Modellgrößen | `isnet_quint8` (44 MB) · `isnet_fp16` (88 MB) · `isnet` (176 MB) |
+| Laufzeit | ONNX Runtime Web – WebAssembly, optional WebGPU |
+| Masken | Vollauflösungs-Canvases, weiche radiale Pinselkante |
+| Export | PNG (Transparenz), WebP und JPEG mit Qualitäts- und Zielgrößenwahl |
+
+Beim ersten Lauf lädt der Browser das Modell von `staticimgly.com` und speichert es dauerhaft im Cache.
+
+---
+
+## Datenschutz
+
+- Keine Uploads: Bilder werden ausschließlich im Browser verarbeitet
+- Kein Tracking, keine Cookies, keine Analytics, keine Konten
+- Einzige externe Anfrage: der einmalige Modell-Download beim ersten Einsatz
+- Quellcode vollständig offen und einsehbar
+
+---
+
+## Browser-Kompatibilität
+
+| Browser | Unterstützt |
+|---|---|
+| Google Chrome (aktuell) | ✅ |
+| Microsoft Edge (aktuell) | ✅ |
+| Brave / Opera / Vivaldi | ✅ |
+| Firefox (aktuell) | ✅ |
+| Safari (aktuell, macOS/iOS) | ✅ |
+
+WebGPU ist optional – ohne läuft alles auf der CPU.
+
+---
+
+## Lizenz
+
+MIT License – frei verwendbar, änderbar und verteilbar, siehe [LICENSE](./LICENSE).

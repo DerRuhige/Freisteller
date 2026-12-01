@@ -53,7 +53,6 @@ Freisteller cuts the background out of images – using the ISNet model, running
 - Redesign **„Der Schnittbogen"** (the cutting board): cutting mat, crop marks, cut-line animation and a falling original layer
 - Transparency shown as a checkerboard within the image bounds
 - Live preview while painting (per frame, without encoding)
-- Design documentation ([DESIGN.md](./DESIGN.md)) and slop scan (`tools/slop-scan.mjs`)
 
 **1.1.0**
 - Mask editor: **erase** and **restore** with brush size and soft edges
@@ -123,16 +122,16 @@ freisteller/
 │   └── style.css           Design „Der Schnittbogen"
 ├── tools/
 │   ├── banner.html         README banner (template, DE/EN)
-│   └── slop-scan.mjs       Design check against AI-slop patterns
+│   └── release-banner.html Release image (template)
 ├── assets/
 │   ├── readme-banner.png   Banner German
-│   └── readme-banner-en.png  Banner English
+│   ├── readme-banner-en.png  Banner English
+│   └── release-banner.png  Release image
 ├── e2e.mjs                 Basic flow test
 ├── e2e-features.mjs        Feature tests
 ├── e2e-offline.mjs         Offline test (service worker)
 ├── build.mjs               esbuild bundle into dist/
-├── netlify.toml            Deployment configuration
-└── DESIGN.md               Design documentation
+└── netlify.toml            Deployment configuration
 ```
 
 ---

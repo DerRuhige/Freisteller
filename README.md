@@ -53,7 +53,6 @@ Freisteller schneidet den Hintergrund aus Bildern – mit dem ISNet-Modell, das 
 - Redesign **„Der Schnittbogen"**: Schneidematte, Beschnittmarken, Schnittlinien-Animation und fallende Original-Ebene
 - Transparenz als Schachbrett innerhalb der Bildgrenzen
 - Live-Vorschau beim Pinseln (pro Frame, ohne Kodierung)
-- Design-Dokumentation ([DESIGN.md](./DESIGN.md)) und Slop-Scan (`tools/slop-scan.mjs`)
 
 **1.1.0**
 - Maskierungs-Editor: **Wegmachen** und **Behalten** mit Pinselgröße und weicher Kante
@@ -123,16 +122,16 @@ freisteller/
 │   └── style.css           Design „Der Schnittbogen"
 ├── tools/
 │   ├── banner.html         README-Banner (Vorlage, DE/EN)
-│   └── slop-scan.mjs       Design-Check gegen KI-Erkenner-Muster
+│   └── release-banner.html Release-Bild (Vorlage)
 ├── assets/
 │   ├── readme-banner.png   Banner Deutsch
-│   └── readme-banner-en.png  Banner Englisch
+│   ├── readme-banner-en.png  Banner Englisch
+│   └── release-banner.png  Release-Bild
 ├── e2e.mjs                 Grundablauf-Test
 ├── e2e-features.mjs        Feature-Tests
 ├── e2e-offline.mjs         Offline-Test (Service Worker)
 ├── build.mjs               esbuild-Bundle nach dist/
-├── netlify.toml            Deployment-Konfiguration
-└── DESIGN.md               Design-Dokumentation
+└── netlify.toml            Deployment-Konfiguration
 ```
 
 ---

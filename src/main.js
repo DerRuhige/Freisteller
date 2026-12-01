@@ -66,6 +66,14 @@ const batchResetBtn = $('batch-reset-btn');
 const COLORS = { remove: '#ff3b30', keep: '#2fbf5f' };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((error) => {
+      console.error('Service Worker nicht registriert:', error);
+    });
+  });
+}
+
 if (sheetDate) sheetDate.textContent = new Date().toLocaleDateString('de-DE');
 const MIME = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' };
 const EXT = { png: 'png', webp: 'webp', jpeg: 'jpg' };

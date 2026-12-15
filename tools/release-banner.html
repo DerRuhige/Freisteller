@@ -35,7 +35,6 @@
     display: flex; align-items: stretch;
     overflow: hidden;
   }
-  /* Ecken: Passerkreuze wie auf einem Schnittbogen */
   .crop { position: absolute; width: 22px; height: 22px; }
   .crop::before, .crop::after { content: ""; position: absolute; background: var(--schnitt); }
   .crop::before { width: 22px; height: 1.5px; top: 50%; }
@@ -45,76 +44,93 @@
   .crop.bl { bottom: 16px; left: 16px; }
   .crop.br { bottom: 16px; right: 16px; }
 
-  .main { flex: 1; padding: 52px 48px 48px; display: grid; grid-template-rows: auto 1fr auto; gap: 28px; }
+  .main { flex: 1; padding: 48px 44px 44px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 24px; }
 
-  .brand-row { display: flex; align-items: center; gap: 18px; }
+  .brand-row { display: flex; align-items: center; gap: 16px; }
   .icon {
-    width: 68px; height: 68px; border-radius: 3px;
-    background: var(--matte); border: 1.5px solid var(--grafit);
+    width: 64px; height: 64px; border-radius: 10px;
+    background: var(--matte); border: 2px solid var(--grafit);
     box-shadow: 0 3px 0 rgba(0,0,0,.2);
     display: grid; place-items: center;
   }
-  h1 { font-size: 58px; font-weight: 800; color: var(--grafit); letter-spacing: -0.01em; line-height: 1; }
+  h1 { font-size: 54px; font-weight: 800; color: var(--grafit); letter-spacing: -0.01em; line-height: 1; }
 
   .badge {
     display: inline-flex; align-items: center; gap: 12px;
     background: var(--schnitt); color: var(--bogen);
-    font-weight: 800; font-size: 26px; letter-spacing: .04em;
-    padding: 8px 20px; border-radius: 2px;
+    font-weight: 800; font-size: 24px; letter-spacing: .04em;
+    padding: 7px 18px; border-radius: 2px;
     width: max-content;
   }
-  .sub { font-size: 26px; font-weight: 400; color: var(--grafit); margin-top: 14px; }
+  .sub { font-size: 24px; font-weight: 400; color: var(--grafit); margin-top: 12px; }
 
-  ul { list-style: none; padding: 0; display: grid; gap: 14px; align-content: center; }
-  li { display: flex; align-items: center; gap: 14px; font-size: 23px; color: var(--grafit); }
+  ul { list-style: none; padding: 0; display: grid; gap: 13px; align-content: center; }
+  li { display: flex; align-items: center; gap: 13px; font-size: 21px; color: var(--grafit); }
   li::before { content: ""; width: 11px; height: 11px; background: var(--schnitt); border-radius: 2px; flex: 0 0 auto; }
+  li b { font-weight: 800; }
 
   .titleblock {
     display: grid; grid-template-columns: auto 1fr auto;
     border-top: 1.5px solid var(--grafit);
-    padding-top: 14px;
-    font-size: 15px; font-variant-numeric: tabular-nums; color: var(--grafit);
-    gap: 24px; align-items: baseline;
+    padding-top: 13px;
+    font-size: 14.5px; font-variant-numeric: tabular-nums; color: var(--grafit);
+    gap: 22px; align-items: baseline;
   }
-  .titleblock .k { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 12.5px; color: rgba(36,36,30,.65); margin-right: 8px; }
+  .titleblock .k { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: rgba(36,36,30,.65); margin-right: 8px; }
 
-  /* Rechte Seite: Darstellung des Schnitts */
+  /* Rechte Seite: die drei Hintergrund-Modi + Installation */
   .visual {
-    width: 420px; border-left: 1.5px dashed var(--schnitt);
-    display: grid; place-items: center; padding: 40px;
+    width: 430px; border-left: 1.5px dashed var(--schnitt);
+    display: grid; place-items: center; padding: 34px;
   }
-  .demo { width: 320px; height: 320px; position: relative; }
-  .demo .photo {
-    position: absolute; inset: 0;
-    background: linear-gradient(135deg, #2244aa, #88bbff);
+  .modes { display: grid; gap: 18px; }
+  .mode { display: flex; align-items: center; gap: 16px; }
+  .tile {
+    width: 132px; height: 92px; flex: 0 0 auto;
     border: 1.5px solid var(--grafit); border-radius: 3px;
     box-shadow: 0 3px 0 rgba(0,0,0,.18);
-    transform: translateY(10px) rotate(6deg);
-    opacity: .55;
+    position: relative; overflow: hidden;
   }
-  .demo .cutout {
-    position: absolute; inset: 0;
-    border-radius: 3px;
-    background:
-      radial-gradient(circle at 50% 42%, #ffe27a 0 88px, transparent 89px),
-      radial-gradient(circle at 50% 42%, transparent 0 86px, var(--bogen) 87px);
-    background-color: var(--matte);
-    background-image:
-      repeating-linear-gradient(45deg, rgba(36,36,30,.10) 0 10px, transparent 10px 20px),
-      repeating-linear-gradient(-45deg, rgba(36,36,30,.10) 0 10px, transparent 10px 20px),
-      radial-gradient(circle at 50% 42%, #ffe27a 0 84px, transparent 85px);
-  }
-  .demo .ball {
-    position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
-    width: 168px; height: 168px; border-radius: 50%;
+  .tile .ball {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 46px; height: 46px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #ffe27a, #f0b400);
-    border: 2px solid rgba(36,36,30,.35);
+    border: 1.5px solid rgba(36,36,30,.35);
   }
-  .demo .dash {
-    position: absolute; inset: 6px;
-    border: 1.5px dashed var(--schnitt); border-radius: 3px;
+  .tile.solid { background: var(--matte); }
+  .tile.bokeh { background: linear-gradient(135deg, #2244aa, #88bbff); }
+  .tile.bokeh::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(250,249,246,.5) 0 9px, transparent 10px),
+      radial-gradient(circle at 78% 66%, rgba(250,249,246,.45) 0 12px, transparent 13px),
+      radial-gradient(circle at 62% 22%, rgba(36,36,30,.25) 0 8px, transparent 9px),
+      radial-gradient(circle at 30% 78%, rgba(250,249,246,.4) 0 7px, transparent 8px);
+    filter: blur(2px);
   }
-  .scissors { position: absolute; right: -26px; top: 16%; }
+  .tile.photo {
+    background:
+      repeating-linear-gradient(45deg, #d8a86a 0 14px, #c99a5b 14px 28px);
+  }
+  .mode .lbl { font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--grafit); }
+
+  .install {
+    margin-top: 22px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--grafit); color: var(--bogen);
+    border-radius: 3px; padding: 12px 16px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.25);
+    width: max-content;
+  }
+  .install .plus {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--bogen); color: var(--grafit);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 22px;
+  }
+  .install .txt { display: grid; line-height: 1.25; }
+  .install .txt b { font-size: 16px; font-weight: 800; }
+  .install .txt span { font-size: 12.5px; opacity: .8; }
 </style>
 </head>
 <body>
@@ -123,39 +139,43 @@
     <div class="main">
       <div class="brand-row">
         <div class="icon">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#faf9f6" stroke-width="1.6" stroke-linecap="round">
-            <circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/>
-            <path d="M8.2 7.6 L20 18 M8.2 16.4 L20 6"/>
+          <svg width="42" height="42" viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="96" fill="#355e4b"/>
+            <rect x="106" y="106" width="300" height="300" rx="34" fill="#faf9f6" stroke="#24241e" stroke-width="14"/>
+            <line x1="130" y1="256" x2="382" y2="256" stroke="#d64530" stroke-width="10" stroke-dasharray="26 18"/>
+            <g stroke="#24241e" stroke-width="17" stroke-linecap="round" fill="none">
+              <circle cx="196" cy="196" r="26"/><circle cx="196" cy="316" r="26"/>
+              <path d="M218 216 L368 330 M218 296 L368 182"/>
+            </g>
           </svg>
         </div>
         <h1>FREISTELLER</h1>
       </div>
       <div>
-        <div class="badge">RELEASE&nbsp;1.4.0</div>
-        <div class="sub">Hintergrund-Entfernung komplett im Browser.</div>
+        <div class="badge">RELEASE&nbsp;1.5.0</div>
+        <div class="sub">Hintergrund ersetzen – und jetzt als App.</div>
       </div>
       <ul>
-        <li>KI läuft lokal – keine Bilder werden hochgeladen</li>
-        <li>Pinselkorrekturen, Zoom, Vorher/Nachher</li>
-        <li>Stapelverarbeitung, Kopieren, Tastenkürzel</li>
-        <li>Offline-fähig nach dem ersten Lauf</li>
+        <li><b>Farbe, Bokeh oder eigenes Bild</b> hinter das Motiv legen</li>
+        <li><b>Kantenweiche</b> – harte Schnittkanten weich federn</li>
+        <li><b>Als App installieren</b> – auf Startbildschirm oder Desktop</li>
+        <li><b>Teilen → Freisteller</b> – geteilte Bilder direkt ausschneiden</li>
       </ul>
       <div class="titleblock">
         <div><span class="k">Projekt</span>Freisteller</div>
-        <div><span class="k">Version</span>1.4.0 – Erstes Release</div>
+        <div><span class="k">Version</span>1.5.0</div>
         <div><span class="k">Lizenz</span>MIT</div>
       </div>
     </div>
     <div class="visual">
-      <div class="demo">
-        <div class="photo"></div>
-        <div class="cutout"></div>
-        <div class="ball"></div>
-        <div class="dash"></div>
-        <svg class="scissors" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#d64530" stroke-width="1.7" stroke-linecap="round">
-          <circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/>
-          <path d="M8.2 7.6 L20 18 M8.2 16.4 L20 6"/>
-        </svg>
+      <div class="modes">
+        <div class="mode"><div class="tile solid"><div class="ball"></div></div><div class="lbl">Farbe</div></div>
+        <div class="mode"><div class="tile bokeh"><div class="ball"></div></div><div class="lbl">Bokeh</div></div>
+        <div class="mode"><div class="tile photo"><div class="ball"></div></div><div class="lbl">Eigenes Bild</div></div>
+        <div class="install">
+          <div class="plus">+</div>
+          <div class="txt"><b>Installieren</b><span>Startbildschirm &amp; Desktop</span></div>
+        </div>
       </div>
     </div>
   </div>

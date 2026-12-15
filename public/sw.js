@@ -6,9 +6,16 @@
    Worker einen frischen Modell-Fetch nie scheitern lassen.
    Schriften: cache-first. */
 
-const SHELL = 'freisteller-shell-v3';
+const SHELL = 'freisteller-shell-v4';
 const RUNTIME = 'freisteller-runtime-v3';
-const SHELL_ASSETS = ['./', './app.js', './app.css'];
+const SHELL_ASSETS = [
+  './',
+  './app.js',
+  './app.css',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+];
 const MODEL_HOST = 'staticimgly.com';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -50,6 +57,14 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
+
+  /* Teilen-Ziel: das Betriebssystem schickt das Bild per POST hierher.
+     Wir legen es in den Cache und leiten mit ?share=1 in die App. */
+  if (request.method === 'POST' && request.mode === 'navigate') {
+    event.respondWith(handleShare(request));
+    return;
+  }
+
   if (request.method !== 'GET') return;
   let url;
   try {
@@ -76,6 +91,24 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(handle(request, false));
   }
 });
+
+/* Geteiltes Bild entgegennehmen, zwischenspeichern und in die App weiterleiten. */
+async function handleShare(request) {
+  const target = new URL('./', self.location.origin).href;
+  try {
+    const form = await request.formData();
+    const file = form.get('image');
+    if (file && typeof file === 'object' && 'size' in file && file.size > 0) {
+      const cache = await caches.open(RUNTIME);
+      await cache.put(
+        '/shared-image',
+        new Response(file, { headers: { 'Content-Type': file.type || 'image/png' } })
+      );
+      return Response.redirect(`${target}?share=1`, 303);
+    }
+  } catch {}
+  return Response.redirect(target, 303);
+}
 
 /* Modell: nur aus dem Cache bedienen; wenn der Match doch fehlschlägt,
    fällt die Anfrage auf den normalen Fetch zurück. */

@@ -4,7 +4,7 @@
 
 ![Freisteller – background removal without uploads](assets/readme-banner-en.png)
 
-**Version 1.4.0**
+**Version 1.5.0**
 
 Freisteller cuts the background out of images – using the ISNet model, running entirely in your browser. No uploads, no account, no tracking: your images never leave your device.
 
@@ -19,7 +19,10 @@ Freisteller cuts the background out of images – using the ISNet model, running
 - **Zoom 100–500 %** while correcting – the mouse wheel zooms at the cursor position
 - **Before/after comparison**: a slider overlays the original on the cutout
 - **Batch processing**: process several images at once, download individually or all together
-- **Live adjustments** without a new model run: background color, target size, PNG/WebP/JPEG, quality
+- **Background replacement**: put a color, **bokeh** (blurred original) or your **own image** behind the subject
+- **Edge feather**: soften hard cut edges into smooth transitions
+- **Live adjustments** without a new model run: background, edge feather, target size, PNG/WebP/JPEG, quality
+- **Installable (PWA)**: add it to your home screen or desktop, with a **share target** („Share → Freisteller“ on Android)
 - **Copy the result** to the clipboard or save it as a file
 - **Keyboard shortcuts** with a built-in overview (`?`)
 - **Works offline** via a service worker: after the first run, no connection needed
@@ -30,6 +33,13 @@ Freisteller cuts the background out of images – using the ISNet model, running
 ---
 
 ## Changelog
+
+**1.5.0**
+- **Background replacement**: place a color, bokeh (blurred original) or your own image behind the subject – still without a new model run
+- **Edge feather**: a slider for soft transitions along the cut edge
+- **PWA**: installable as an app (manifest, icons); on Android, shared images land directly in Freisteller (Web Share Target)
+- Batch processing now also uses bokeh and background settings
+- Release image and app icon in the cutting-board style
 
 **1.4.0**
 - **Zoom** (100–500 %) while correcting; the mouse wheel zooms at the cursor position
@@ -95,7 +105,7 @@ node e2e-offline.mjs    # offline run after reload
 
 1. **Load an image** – drag & drop, file picker, or Ctrl+V; multiple images at once are supported
 2. **Cut out** – choose model and device; the progress line shows model loading and cutting
-3. **Adjust, save** – correct with brush and zoom, pick background and format, then copy or save
+3. **Adjust, save** – correct with brush and zoom, put a color, bokeh or your own image behind the subject, pick edge feather and format, then copy or save
 
 ### Keyboard shortcuts
 
@@ -116,13 +126,16 @@ node e2e-offline.mjs    # offline run after reload
 freisteller/
 ├── public/
 │   ├── index.html          Interface (German)
+│   ├── manifest.webmanifest  PWA manifest + share target
+│   ├── icons/              App icons (192/512)
 │   └── sw.js               Service worker (offline cache)
 ├── src/
 │   ├── main.js             Logic: model, masks, rendering, export
 │   └── style.css           Design „Der Schnittbogen"
 ├── tools/
 │   ├── banner.html         README banner (template, DE/EN)
-│   └── release-banner.html Release image (template)
+│   ├── release-banner.html Release image (template)
+│   └── icon.html           App icon (template)
 ├── assets/
 │   ├── readme-banner.png   Banner German
 │   ├── readme-banner-en.png  Banner English

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 512px; height: 512px;
+    background: #355e4b;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(250, 250, 247, .08) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, rgba(250, 250, 247, .08) 0 1px, transparent 1px 40px);
+    display: grid; place-items: center;
+  }
+  .paper {
+    width: 300px; height: 300px;
+    background: #faf9f6;
+    border: 6px solid #24241e;
+    border-radius: 18px;
+    box-shadow: 0 10px 0 rgba(0, 0, 0, .28);
+    position: relative;
+    display: grid; place-items: center;
+    overflow: hidden;
+  }
+  .cut {
+    position: absolute; left: 24px; right: 24px; top: 50%;
+    border-top: 5px dashed #d64530;
+  }
+  .checker {
+    position: absolute; left: 24px; right: 24px; top: 50%; bottom: 14px;
+    background:
+      repeating-conic-gradient(rgba(36, 36, 30, .12) 0% 25%, transparent 0% 50%);
+    background-size: 26px 26px;
+  }
+  svg { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+  <div class="paper">
+    <div class="checker"></div>
+    <div class="cut"></div>
+    <svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="#24241e" stroke-width="1.7" stroke-linecap="round">
+      <circle cx="6" cy="6" r="2.7"/><circle cx="6" cy="18" r="2.7"/>
+      <path d="M8.3 7.7 L20 18 M8.3 16.3 L20 6"/>
+    </svg>
+  </div>
+</body>
+</html>

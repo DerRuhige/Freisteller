@@ -104,6 +104,84 @@ check('Vergleich-Clip', clip.includes('80%'), clip);
 await page.click('#compare-btn');
 check('Vergleich aus', await page.evaluate(() => document.getElementById('compare-img').hidden));
 
+// --- Hintergrund: Bokeh ---
+await page.click('input[name="bg-mode"][value="bokeh"]');
+check('Bokeh-Regler sichtbar', await page.evaluate(() => !document.getElementById('bokeh-control').hidden));
+const metaTransparent = (await page.textContent('#output-meta')).trim();
+await page.evaluate(() => {
+  const r = document.getElementById('bokeh-range');
+  r.value = '60';
+  r.dispatchEvent(new Event('input', { bubbles: true }));
+});
+await page.waitForFunction(
+  (prev) => document.getElementById('output-meta').textContent.trim() !== prev,
+  metaTransparent,
+  { timeout: 15000 }
+);
+check('Bokeh ändert Ergebnis', true, (await page.textContent('#output-meta')).trim());
+
+// --- Hintergrund: eigenes Bild ---
+await page.evaluate(async () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 300; canvas.height = 200;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 300, 200);
+  g.addColorStop(0, '#111111'); g.addColorStop(1, '#eeeeee');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 300, 200);
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+  const dt = new DataTransfer();
+  dt.items.add(new File([blob], 'hintergrund.png', { type: 'image/png' }));
+  const input = document.getElementById('bg-file-input');
+  input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+});
+await page.waitForFunction(
+  () => document.getElementById('bg-image-name').textContent === 'hintergrund.png',
+  { timeout: 10000 }
+);
+await page.waitForFunction(
+  (prev) => document.getElementById('output-meta').textContent.trim() !== prev,
+  (await page.textContent('#output-meta')).trim(),
+  { timeout: 15000 }
+);
+check('Eigenes Bild als Hintergrund', await page.isChecked('input[name="bg-mode"][value="image"]'), (await page.textContent('#output-meta')).trim());
+check('Hintergrund-Bildname angezeigt', (await page.textContent('#bg-image-name')) === 'hintergrund.png');
+
+// --- Kantenweiche ---
+await page.click('input[name="bg-mode"][value="transparent"]');
+await page.waitForTimeout(500);
+const metaEdge = (await page.textContent('#output-meta')).trim();
+await page.evaluate(() => {
+  const r = document.getElementById('edge-range');
+  r.value = '4';
+  r.dispatchEvent(new Event('input', { bubbles: true }));
+});
+check('Kantenweiche angezeigt', (await page.textContent('#edge-value')).trim() === '4 px');
+await page.waitForFunction(
+  (prev) => document.getElementById('output-meta').textContent.trim() !== prev,
+  metaEdge,
+  { timeout: 15000 }
+);
+check('Kantenweiche ändert Ergebnis', true, (await page.textContent('#output-meta')).trim());
+await page.evaluate(() => {
+  const r = document.getElementById('edge-range');
+  r.value = '0';
+  r.dispatchEvent(new Event('input', { bubbles: true }));
+});
+await page.waitForTimeout(600);
+
+// --- PWA: Manifest + Icon ---
+const pwa = await page.evaluate(async () => {
+  const manifest = await fetch('manifest.webmanifest').then((r) => (r.ok ? r.json() : null));
+  const icon = await fetch('icons/icon-192.png').then((r) => r.ok);
+  return {
+    manifestOk: !!manifest && Array.isArray(manifest.icons) && manifest.icons.length > 0 && !!manifest.share_target,
+    iconOk: icon,
+  };
+});
+check('PWA-Manifest', pwa.manifestOk);
+check('PWA-Icon erreichbar', pwa.iconOk);
+
 // --- Kopieren ---
 await page.evaluate(() => { document.querySelector('input[name="mask-mode"][value="off"]').checked = true; });
 await page.click('#copy-btn');

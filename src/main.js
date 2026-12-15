@@ -32,6 +32,16 @@ const qualityValue = $('quality-value');
 const sizeSelect = $('size-select');
 const outputMeta = $('output-meta');
 
+const edgeRange = $('edge-range');
+const edgeValue = $('edge-value');
+const bokehControl = $('bokeh-control');
+const bokehRange = $('bokeh-range');
+const bokehValue = $('bokeh-value');
+const imageControl = $('image-control');
+const bgImageBtn = $('bg-image-btn');
+const bgFileInput = $('bg-file-input');
+const bgImageName = $('bg-image-name');
+
 const maskOverlay = $('mask-overlay');
 const brushCursor = $('brush-cursor');
 const resultCanvas = $('result-canvas');
@@ -74,6 +84,24 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+/* Geteiltes Bild aus dem Teilen-Menü des Betriebssystems übernehmen –
+   der Service Worker legt es unter /shared-image ab und leitet weiter. */
+if (new URLSearchParams(location.search).has('share')) {
+  history.replaceState(null, '', location.pathname);
+  navigator.serviceWorker?.ready
+    .then(async (registration) => {
+      const cache = await caches.open('freisteller-runtime-v3');
+      const response = await cache.match('/shared-image');
+      if (!response) return;
+      await cache.delete('/shared-image');
+      const blob = await response.blob();
+      if (blob.size > 0 && !batchRunning) {
+        processFiles([new File([blob], 'geteilt.png', { type: blob.type || 'image/png' })]);
+      }
+    })
+    .catch(() => {});
+}
+
 if (sheetDate) sheetDate.textContent = new Date().toLocaleDateString('de-DE');
 if (window.matchMedia('(pointer: coarse)').matches) {
   brushSize.value = '60';
@@ -113,6 +141,12 @@ let batchRunning = false;
 let batchResults = [];
 let renderQueued = false;
 let liveRaf = null;
+
+let bgImageUrl = null;
+const bgImage = new Image();
+let bgImageReady = false;
+let bgImageVersion = 0;
+let liveBgCache = { key: null, canvas: null };
 
 dropZone.addEventListener('click', () => {
   if (!processing && !batchRunning) fileInput.click();
@@ -216,9 +250,49 @@ downloadBtn.addEventListener('click', () => {
 
 bgRadios.forEach((radio) => {
   radio.addEventListener('change', () => {
+    if (radio.value === 'image' && radio.checked && !bgImageReady) {
+      // Noch kein Hintergrundbild geladen – Dateiauswahl öffnen.
+      // Wird abgebrochen, springt der Modus auf Transparent zurück.
+      setBgMode('transparent');
+      bgFileInput.click();
+    }
     updateSwatchActive();
     scheduleRender();
   });
+});
+
+bokehRange.addEventListener('input', () => {
+  bokehValue.textContent = `${bokehRange.value} %`;
+  scheduleRender();
+});
+
+edgeRange.addEventListener('input', () => {
+  edgeValue.textContent = `${edgeRange.value} px`;
+  scheduleRender();
+});
+
+bgImageBtn.addEventListener('click', () => bgFileInput.click());
+
+bgFileInput.addEventListener('change', () => {
+  const file = bgFileInput.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
+  bgImageUrl = URL.createObjectURL(file);
+  bgImage.onload = () => {
+    bgImageReady = true;
+    bgImageVersion += 1;
+    bgImageName.textContent = file.name;
+    setBgMode('image');
+    updateSwatchActive();
+    scheduleRender();
+  };
+  bgImage.onerror = () => {
+    bgImageReady = false;
+    bgImageName.textContent = 'Bild konnte nicht geladen werden';
+    setBgMode('transparent');
+    updateSwatchActive();
+  };
+  bgImage.src = bgImageUrl;
 });
 
 swatches.forEach((swatch) => {
@@ -342,6 +416,8 @@ function updateSwatchActive() {
   swatches.forEach((swatch) => {
     swatch.classList.toggle('active', bgMode() === 'color' && swatch.dataset.color === pickedColor);
   });
+  if (bokehControl) bokehControl.hidden = bgMode() !== 'bokeh';
+  if (imageControl) imageControl.hidden = bgMode() !== 'image';
 }
 
 function setMaskMode(mode) {
@@ -494,6 +570,64 @@ function scheduleLive() {
   });
 }
 
+/* Hintergrund hinter das Motiv zeichnen – je nach Modus Farbe,
+   weichgezeichnetes Original (Bokeh) oder eigenes Bild im Cover-Schnitt. */
+function paintBackground(ctx, width, height, source) {
+  const mode = bgMode();
+  if (mode === 'color') {
+    ctx.fillStyle = pickedColor;
+    ctx.fillRect(0, 0, width, height);
+    return;
+  }
+  if (mode === 'bokeh') {
+    const amount = Number(bokehRange.value);
+    if (amount <= 0) {
+      ctx.drawImage(source, 0, 0, width, height);
+      return;
+    }
+    const base = Math.max(width, height);
+    const blurPx = Math.max(1, (amount / 100) * base * 0.06);
+    const margin = Math.ceil(blurPx * 2);
+    ctx.save();
+    ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+    // Rand überblenden, damit der Unschärfe-Rand nicht durchscheint
+    ctx.drawImage(source, -margin, -margin, width + margin * 2, height + margin * 2);
+    ctx.restore();
+    return;
+  }
+  if (mode === 'image' && bgImageReady) {
+    coverDraw(ctx, bgImage, width, height);
+  }
+}
+
+function coverDraw(ctx, img, width, height) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const scale = Math.max(width / iw, height / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  ctx.drawImage(img, (width - dw) / 2, (height - dh) / 2, dw, dh);
+}
+
+function featherFor(displayWidth, naturalWidth) {
+  return Number(edgeRange.value) * (displayWidth / (naturalWidth || displayWidth));
+}
+
+/* Live-Vorschau: Bokeh/Eigenes Bild nur neu rechnen, wenn sich etwas geändert hat. */
+function liveBackground(width, height) {
+  const mode = bgMode();
+  if (mode !== 'bokeh' && mode !== 'image') return null;
+  if (mode === 'image' && !bgImageReady) return null;
+  const key = `${mode}|${width}x${height}|${bokehRange.value}|${bgImageVersion}|${originalUrl}`;
+  if (liveBgCache.key !== key) {
+    const canvas = makeCanvas(width, height);
+    paintBackground(canvas.getContext('2d'), width, height, originalImg);
+    liveBgCache = { key, canvas };
+  }
+  return liveBgCache.canvas;
+}
+
 function drawLive() {
   if (!cutoutReady || resultImg.hidden) return;
   const rect = resultImg.getBoundingClientRect();
@@ -503,12 +637,17 @@ function drawLive() {
   resultCanvas.width = width;
   resultCanvas.height = height;
   const ctx = resultCanvas.getContext('2d');
-  const fill = bgMode() === 'color' || formatSelect.value === 'jpeg';
-  if (fill) {
+  const bgCanvas = liveBackground(width, height);
+  if (bgCanvas) {
+    ctx.drawImage(bgCanvas, 0, 0);
+  } else if (bgMode() === 'color' || formatSelect.value === 'jpeg') {
     ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
     ctx.fillRect(0, 0, width, height);
   }
+  const feather = featherFor(width, cutoutImage.naturalWidth);
+  if (feather > 0) ctx.filter = `blur(${feather.toFixed(1)}px)`;
   ctx.drawImage(cutoutImage, 0, 0, width, height);
+  ctx.filter = 'none';
   if (removeDirty) {
     ctx.globalCompositeOperation = 'destination-out';
     ctx.drawImage(removeMask, 0, 0, width, height);
@@ -710,11 +849,18 @@ async function renderNow() {
 
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d');
-  if (fillBackground) {
-    ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
-    ctx.fillRect(0, 0, width, height);
+  if (bgMode() === 'transparent') {
+    if (fillBackground) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+    }
+  } else {
+    paintBackground(ctx, width, height, originalImg);
   }
+  const feather = featherFor(width, cutoutImage.naturalWidth);
+  if (feather > 0) ctx.filter = `blur(${feather.toFixed(1)}px)`;
   ctx.drawImage(eff, 0, 0);
+  ctx.filter = 'none';
 
   const quality = format === 'png' ? undefined : Number(qualityRange.value);
   exportBlob = await encodeCanvas(canvas, MIME[format], quality);
@@ -809,7 +955,19 @@ async function processBatch(files) {
         img.onerror = () => reject(new Error('Ergebnis konnte nicht geladen werden.'));
         img.src = url;
       });
-      const blob = await composeExport(img);
+      // Für Bokeh das jeweilige Original laden (weichgezeichneter Hintergrund)
+      let original = null;
+      if (bgMode() === 'bokeh') {
+        const oUrl = URL.createObjectURL(file);
+        const oImg = new Image();
+        await new Promise((resolve, reject) => {
+          oImg.onload = resolve;
+          oImg.onerror = reject;
+          oImg.src = oUrl;
+        });
+        original = oImg;
+      }
+      const blob = await composeExport(img, original);
       URL.revokeObjectURL(url);
       thumb.src = URL.createObjectURL(blob);
       const sizeKb = blob.size > 1024 * 1024
@@ -832,7 +990,7 @@ async function processBatch(files) {
   batchRunning = false;
 }
 
-async function composeExport(img) {
+async function composeExport(img, original = null) {
   let width = img.naturalWidth;
   let height = img.naturalHeight;
   const maxDim = sizeSelect.value;
@@ -844,11 +1002,21 @@ async function composeExport(img) {
   const format = formatSelect.value;
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d');
-  if (bgMode() === 'color' || format === 'jpeg') {
-    ctx.fillStyle = bgMode() === 'color' ? pickedColor : '#ffffff';
+  if (bgMode() === 'transparent') {
+    if (format === 'jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+    }
+  } else if (bgMode() === 'color') {
+    ctx.fillStyle = pickedColor;
     ctx.fillRect(0, 0, width, height);
+  } else {
+    paintBackground(ctx, width, height, original || img);
   }
+  const feather = featherFor(width, img.naturalWidth);
+  if (feather > 0) ctx.filter = `blur(${feather.toFixed(1)}px)`;
   ctx.drawImage(img, 0, 0, width, height);
+  ctx.filter = 'none';
   const quality = format === 'png' ? undefined : Number(qualityRange.value);
   return new Promise((resolve) => canvas.toBlob(resolve, MIME[format], quality));
 }
@@ -954,6 +1122,7 @@ async function processFile(file) {
     });
     cutoutReady = true;
     initMasks(cutoutImage.naturalWidth, cutoutImage.naturalHeight);
+    liveBgCache = { key: null, canvas: null };
 
     resultPlaceholder.hidden = true;
     resultImg.hidden = false;

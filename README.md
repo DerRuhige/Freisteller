@@ -4,7 +4,7 @@
 
 ![Freisteller – Hintergrund entfernen, ohne Upload](assets/readme-banner.png)
 
-**Version 1.4.0**
+**Version 1.5.0**
 
 Freisteller schneidet den Hintergrund aus Bildern – mit dem ISNet-Modell, das komplett im Browser rechnet. Kein Upload, kein Konto, kein Tracking: Deine Bilder verlassen dein Gerät nie.
 
@@ -19,7 +19,10 @@ Freisteller schneidet den Hintergrund aus Bildern – mit dem ISNet-Modell, das 
 - **Zoom 100–500 %** beim Korrigieren – Mausrad zoomt an der Cursorposition
 - **Vorher/Nachher-Vergleich**: Schieberegler legt das Original über den Freisteller
 - **Stapelverarbeitung**: mehrere Bilder auf einmal, einzeln oder gesammelt speichern
-- **Live-Anpassungen** ohne erneuten Modelllauf: Hintergrundfarbe, Zielgröße, PNG/WebP/JPEG, Qualität
+- **Hintergrund ersetzen**: dahinter eine Farbe, **Bokeh** (weichgezeichnetes Original) oder ein **eigenes Bild** einsetzen
+- **Kantenweiche**: harte Schnittkanten auf weiche Übergänge federern
+- **Live-Anpassungen** ohne erneuten Modelllauf: Hintergrund, Kantenweiche, Zielgröße, PNG/WebP/JPEG, Qualität
+- **Installierbar (PWA)**: als App auf Startbildschirm oder Desktop, mit **Teilen-Ziel** („Teilen → Freisteller“ unter Android)
 - **Ergebnis kopieren** (Zwischenablage) oder als Datei speichern
 - **Tastenkürzel** mit eingebauter Übersicht (`?`)
 - **Offline-fähig** per Service Worker: nach dem ersten Lauf braucht es keine Verbindung mehr
@@ -30,6 +33,13 @@ Freisteller schneidet den Hintergrund aus Bildern – mit dem ISNet-Modell, das 
 ---
 
 ## Changelog
+
+**1.5.0**
+- **Hintergrund ersetzen**: Farbe, Bokeh (weichgezeichnetes Original) oder eigenes Bild hinter das Motiv legen – alles weiter ohne Modelllauf
+- **Kantenweiche**: Federungs-Regler für weiche Übergänge an der Schnittkante
+- **PWA**: Installierbar als App (Manifest, Icons); unter Android landet geteilte Bilder direkt in Freisteller (Web Share Target)
+- Stapelverarbeitung nutzt jetzt ebenfalls Bokeh und Hintergrund-Einstellungen
+- Release-Bild und App-Icon im Schnittbogen-Stil
 
 **1.4.0**
 - **Zoom** (100–500 %) beim Korrigieren, Mausrad zoomt an der Cursorposition
@@ -95,7 +105,7 @@ node e2e-offline.mjs    # Offline-Lauf nach Reload
 
 1. **Bild einlegen** – per Drag & Drop, Dateiauswahl oder Strg+V; mehrere Bilder auf einmal möglich
 2. **Freistellen** – Modell und Recheneinheit wählen; der Fortschritt zeigt Modell-Laden und Schnitt
-3. **Anpassen, speichern** – mit Pinsel und Zoom korrigieren, Hintergrund und Format wählen, dann kopieren oder speichern
+3. **Anpassen, speichern** – mit Pinsel und Zoom korrigieren, dahinter Farbe, Bokeh oder ein eigenes Bild legen, Kantenweiche und Format wählen, dann kopieren oder speichern
 
 ### Tastenkürzel
 
@@ -116,13 +126,16 @@ node e2e-offline.mjs    # Offline-Lauf nach Reload
 freisteller/
 ├── public/
 │   ├── index.html          Oberfläche (Deutsch)
+│   ├── manifest.webmanifest  PWA-Manifest + Teilen-Ziel
+│   ├── icons/              App-Icons (192/512)
 │   └── sw.js               Service Worker (Offline-Cache)
 ├── src/
 │   ├── main.js             Logik: Modell, Masken, Rendering, Export
 │   └── style.css           Design „Der Schnittbogen"
 ├── tools/
 │   ├── banner.html         README-Banner (Vorlage, DE/EN)
-│   └── release-banner.html Release-Bild (Vorlage)
+│   ├── release-banner.html Release-Bild (Vorlage)
+│   └── icon.html           App-Icon (Vorlage)
 ├── assets/
 │   ├── readme-banner.png   Banner Deutsch
 │   ├── readme-banner-en.png  Banner Englisch

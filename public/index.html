@@ -7,6 +7,8 @@
   <meta name="description" content="Freisteller schneidet Hintergründe mit dem ISNet-Modell aus – per WebAssembly im eigenen Browser. Kein Upload, kein Konto, Quellcode offen." />
   <meta name="theme-color" content="#355e4b" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23355e4b'/><rect x='20' y='20' width='60' height='60' fill='%23faf9f6'/><circle cx='66' cy='66' r='16' fill='%23355e4b'/></svg>" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet" />
@@ -148,6 +150,12 @@
             </div>
 
             <div class="field">
+              <span class="field-label">Kantenweiche</span>
+              <label for="edge-range">Kante weichen <output id="edge-value">0 px</output></label>
+              <input type="range" id="edge-range" min="0" max="10" step="1" value="0" />
+            </div>
+
+            <div class="field">
               <span class="field-label">Hintergrund</span>
               <div class="bg-modes">
                 <label class="radio-chip">
@@ -157,6 +165,14 @@
                 <label class="radio-chip">
                   <input type="radio" name="bg-mode" value="color" />
                   <span>Farbe</span>
+                </label>
+                <label class="radio-chip">
+                  <input type="radio" name="bg-mode" value="bokeh" />
+                  <span>Bokeh</span>
+                </label>
+                <label class="radio-chip">
+                  <input type="radio" name="bg-mode" value="image" />
+                  <span>Eigenes Bild</span>
                 </label>
               </div>
               <div class="swatch-row" id="swatch-row">
@@ -168,6 +184,15 @@
                 <label class="swatch custom" title="Eigene Farbe">
                   <input type="color" id="color-picker" value="#ffffff" />
                 </label>
+              </div>
+              <div class="bg-extra" id="bokeh-control" hidden>
+                <label for="bokeh-range">Weichzeichnung <output id="bokeh-value">40 %</output></label>
+                <input type="range" id="bokeh-range" min="0" max="100" step="5" value="40" />
+              </div>
+              <div class="bg-extra" id="image-control" hidden>
+                <button type="button" class="mini-btn" id="bg-image-btn">Eigenes Bild wählen</button>
+                <input type="file" id="bg-file-input" accept="image/*" hidden />
+                <span id="bg-image-name" class="bg-image-name"></span>
               </div>
             </div>
 
@@ -214,7 +239,7 @@
       </div>
       <p class="batch-note">
         Die Bilder werden nacheinander mit den Verarbeitungseinstellungen freigestellt.
-        Pinselkorrekturen und Hintergrundfarbe gibt es nur bei einzelnen Bildern.
+        Pinselkorrekturen gibt es nur bei einzelnen Bildern.
       </p>
       <ul class="batch-list" id="batch-list"></ul>
       <button type="button" id="batch-save-btn" disabled>Alle Dateien speichern</button>
@@ -233,7 +258,7 @@
         </li>
         <li>
           <h3>Anpassen, speichern</h3>
-          <p>Einzelne Stellen mit dem Pinsel weg- oder zurückmalen. Hintergrundfarbe, Größe, Format und Qualität ändern sich live – ohne erneuten Modelllauf. Dann als Datei speichern.</p>
+          <p>Einzelne Stellen mit dem Pinsel weg- oder zurückmalen, die Kante weichzeichnen, dahinter Farbe, Bokeh oder ein eigenes Bild einsetzen. Größe, Format und Qualität ändern sich live – ohne erneuten Modelllauf. Dann als Datei speichern.</p>
         </li>
       </ol>
     </section>

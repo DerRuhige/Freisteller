@@ -120,6 +120,25 @@ node e2e-offline.mjs    # offline run after reload
 
 ---
 
+## Install as an app
+
+The website detects your device and shows matching instructions in the “Install as an app”
+section – on supported browsers it also offers a direct install button. The page needs to be
+opened over HTTPS (e. g. the Netlify address).
+
+| Device | How |
+|---|---|
+| Windows / Linux – Chrome, Edge | Install icon in the address bar, or menu → “Install Freisteller” |
+| Mac – Chrome, Edge | Menu → “Install Freisteller” |
+| Android – Chrome | Menu (⋮) → “Install app” – afterwards Freisteller appears in the system share sheet |
+| iPhone / iPad – Safari | Share button (square with arrow) → “Add to Home Screen” |
+| Firefox | No installation available; Freisteller runs in a tab, including offline support |
+
+The installed app starts in its own window without an address bar and works fully offline
+after the first model run.
+
+---
+
 ## Project structure
 
 ```

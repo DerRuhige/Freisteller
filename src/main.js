@@ -42,6 +42,9 @@ const bgImageBtn = $('bg-image-btn');
 const bgFileInput = $('bg-file-input');
 const bgImageName = $('bg-image-name');
 
+const installBtn = $('install-btn');
+const installHint = $('install-hint');
+
 const maskOverlay = $('mask-overlay');
 const brushCursor = $('brush-cursor');
 const resultCanvas = $('result-canvas');
@@ -83,6 +86,58 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+
+/* Installation als App: Hinweis passend zum Gerät zeigen; wenn der Browser
+   einen Installations-Dialog anbietet (Desktop-Chrome/Edge, Android),
+   geben wir einen echten Installieren-Button frei. */
+let installPromptEvent = null;
+const installedStandalone =
+  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const uaData = navigator.userAgent || '';
+const isIOSDevice =
+  /iPhone|iPad|iPod/i.test(uaData) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroidDevice = /Android/i.test(uaData);
+
+if (installHint) {
+  if (installedStandalone) {
+    installHint.textContent =
+      'Freisteller läuft gerade als installierte App – du bist komplett eingerichtet.';
+  } else if (isIOSDevice) {
+    installHint.textContent =
+      'Du bist am iPhone/iPad: In Safari auf den Teilen-Button tippen (Quadrat mit Pfeil nach oben) und „Zum Home-Bildschirm“ wählen.';
+  } else if (isAndroidDevice) {
+    installHint.textContent =
+      'Du bist auf dem Android-Gerät: Im Chrome-Menü (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen – oder den Button unten benutzen.';
+  } else {
+    installHint.textContent =
+      'Du bist am Desktop: In Chrome oder Edge rechts in der Adressleiste auf das Install-Symbol klicken – oder den Button unten benutzen, sobald er erscheint.';
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPromptEvent = event;
+  if (installBtn && !installedStandalone) installBtn.hidden = false;
+});
+
+installBtn?.addEventListener('click', async () => {
+  if (!installPromptEvent) return;
+  installPromptEvent.prompt();
+  try {
+    await installPromptEvent.userChoice;
+  } catch {}
+  installPromptEvent = null;
+  installBtn.hidden = true;
+});
+
+window.addEventListener('appinstalled', () => {
+  if (installBtn) installBtn.hidden = true;
+  if (installHint) {
+    installHint.textContent =
+      'Freisteller ist installiert – du findest die App auf dem Startbildschirm bzw. im Startmenü.';
+  }
+});
 
 /* Geteiltes Bild aus dem Teilen-Menü des Betriebssystems übernehmen –
    der Service Worker legt es unter /shared-image ab und leitet weiter. */

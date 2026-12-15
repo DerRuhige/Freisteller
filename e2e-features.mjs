@@ -181,6 +181,9 @@ const pwa = await page.evaluate(async () => {
 });
 check('PWA-Manifest', pwa.manifestOk);
 check('PWA-Icon erreichbar', pwa.iconOk);
+const installHintText = (await page.textContent('#install-hint')).trim();
+check('Installations-Hinweis je Gerät', installHintText.length > 20, installHintText.slice(0, 60) + '…');
+check('Install-Anleitung vorhanden', (await page.$$eval('.install-grid > div', (els) => els.length)) >= 5);
 
 // --- Kopieren ---
 await page.evaluate(() => { document.querySelector('input[name="mask-mode"][value="off"]').checked = true; });

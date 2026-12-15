@@ -120,6 +120,25 @@ node e2e-offline.mjs    # Offline-Lauf nach Reload
 
 ---
 
+## Als App installieren
+
+Die Website erkennt dein Gerät und zeigt im Abschnitt „Als App installieren“ die passende
+Anleitung – auf unterstützten Browsern erscheint dort auch ein direkter Installieren-Button.
+Voraussetzung ist, dass die Seite über HTTPS (z. B. die Netlify-Adresse) geöffnet wird.
+
+| Gerät | So geht’s |
+|---|---|
+| Windows / Linux – Chrome, Edge | Install-Symbol rechts in der Adressleiste, oder Menü → „Freisteller installieren“ |
+| Mac – Chrome, Edge | Menü → „Freisteller installieren“ |
+| Android – Chrome | Menü (⋮) → „App installieren“ – danach erscheint Freisteller im Teilen-Menü des Systems |
+| iPhone / iPad – Safari | Teilen-Button (Quadrat mit Pfeil) → „Zum Home-Bildschirm“ |
+| Firefox | Keine Installation möglich; Freisteller läuft im Tab, inklusive Offline-Fähigkeit |
+
+Die installierte App startet in einem eigenen Fenster ohne Adressleiste und funktioniert
+nach dem ersten Modelllauf komplett offline.
+
+---
+
 ## Projektstruktur
 
 ```
